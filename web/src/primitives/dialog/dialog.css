@@ -50,8 +50,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
-    background-color: color-mix(in srgb, var(--dialog-accent, var(--color-accent-solid)) 18%, transparent);
 }
 
 .dialogPill--alert .dialogIconWrap {

@@ -1,7 +1,7 @@
 import "./chip.css"
 import type { ReactNode } from "react"
 
-export type ChipTone = "neutral" | "muted" | "accent" | "blue" | "sky" | "teal" | "periwinkle" | "green" | "amber" | "orange" | "rose"
+export type ChipTone = "neutral" | "muted" | "accent" | "blue" | "teal" | "periwinkle" | "green" | "amber" | "rose"
 
 type Props = { tone?: ChipTone; mono?: boolean; stamp?: boolean; title?: string; onClick?: () => void; children: ReactNode }
 

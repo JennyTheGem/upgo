@@ -135,7 +135,7 @@ export default function Dropdown({ open, anchor, items: rootItems, onClose, labe
                     )}
                     {entries.map((entry) => {
                         if (entry.type === "divider") return <figure key={entry.id} className="divider dropdownDivider" />
-                        if (entry.type === "label") return <div key={entry.id} className="dropdownLabel caption-small op-50 uppercase">{entry.label}</div>
+                        if (entry.type === "label") return <div key={entry.id} className="dropdownLabel microLabel">{entry.label}</div>
                         const sub = hasSubmenu(entry)
                         return (
                             <button

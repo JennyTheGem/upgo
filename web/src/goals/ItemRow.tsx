@@ -77,12 +77,12 @@ export default function ItemRow({ item, expanded, selected, dropBefore, api, ref
                         </Chip>
                     )}
                     {item.size && (
-                        <Chip mono tone="orange" title="Size">
+                        <Chip mono title="Size">
                             {item.size}
                         </Chip>
                     )}
                     {item.scope?.map((s) => (
-                        <Chip key={s} tone="sky" title="Scope">
+                        <Chip key={s} title="Scope">
                             {s}
                         </Chip>
                     ))}

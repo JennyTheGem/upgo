@@ -85,7 +85,7 @@ export default function ProjectList({ projects, favorites = [], selected, onSele
     )
 }
 
-// Played over total, one tone. The phase breakdown lives in the project view.
+// Done over total, one tone. The phase breakdown lives in the project view.
 function Progress({ done, open }: { done: number; open: number }) {
     const total = done + open
     return (

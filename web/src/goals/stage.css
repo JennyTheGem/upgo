@@ -5,7 +5,7 @@
     padding: var(--padding-lg);
 }
 
-/* Something is playing: the stage light is on. Through the paint token, so forced colors still win. */
+/* Items in now: accent wash. Through the paint token, so forced colors still win. */
 .stage--lit {
     --surface-paint: var(--stage-wash);
     border-color: color-mix(in srgb, var(--color-accent-solid) 28%, transparent);
@@ -49,10 +49,8 @@
 }
 
 .stageLabel {
-    font-size: .8rem;
+    font-size: .9rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .1em;
     color: var(--tone-accent);
 }
 
@@ -92,7 +90,7 @@
 
 .setlistSong:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
 }
 
 .setlistNum {

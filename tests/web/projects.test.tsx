@@ -162,11 +162,16 @@ describe("project list", () => {
     it("removes a project after confirming, even an unreadable one", async () => {
         const { user, server } = await setup()
         await waitForRows()
-        await user.click(screen.getByRole("button", { name: "Remove" }))
+        const nav = screen.getByRole("navigation", { name: "Projects" })
+        const removeAlpha = async () => {
+            fireEvent.contextMenu(within(nav).getByRole("button", { name: /alpha/ }), { clientX: 40, clientY: 40 })
+            await user.click(await screen.findByRole("menuitem", { name: "Remove" }))
+        }
+        await removeAlpha()
         await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }))
         expect(server.state.alpha).toBeDefined()
 
-        await user.click(screen.getByRole("button", { name: "Remove" }))
+        await removeAlpha()
         await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }))
         expect(await screen.findByRole("heading", { name: "Core" })).toBeInTheDocument()
         expect(server.state.alpha).toBeUndefined()

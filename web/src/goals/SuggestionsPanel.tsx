@@ -107,7 +107,7 @@ export default function SuggestionsPanel({ suggestions, error, canAdopt, onAdopt
                     </button>
                     {s.size && (
                         <span className="itemChips">
-                            <Chip mono tone="orange" title="Size">
+                            <Chip mono title="Size">
                                 {s.size}
                             </Chip>
                         </span>

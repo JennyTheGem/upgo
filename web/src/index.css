@@ -15,16 +15,15 @@
   /* Button fill: dark enough for white bold text at 4.5:1. */
   --color-accent-strong: color-mix(in oklab, var(--color-accent-solid) 72%, black);
   --color-accent-secondary: rgb(43 127 214);
-  --color-focus-ring: color-mix(in srgb, var(--color-accent-solid) 25%, transparent);
+  --color-focus-ring: var(--color-accent-solid);
 
-  /* Setlist world: stage black, riser greys, one magenta stage light. */
+  /* Near-black page, grey surfaces, one magenta accent. */
   --color-background: #0b0a0d;
   --stage-wash: linear-gradient(180deg, color-mix(in oklab, var(--color-accent-solid) 20%, var(--surface-bg)), color-mix(in oklab, var(--color-accent-solid) 7%, var(--surface-bg)) 70%);
 
   /* Shared tones: chips, bars and phase swatches. Same lightness and chroma so no hue shouts. */
   --tone-accent: color-mix(in oklab, var(--color-accent-solid) 70%, white);
   --tone-blue: oklch(0.78 0.12 255);
-  --tone-sky: oklch(0.8 0.1 225);
   --tone-teal: oklch(0.8 0.12 185);
   --tone-periwinkle: oklch(0.78 0.1 285);
   --tone-green: oklch(0.8 0.15 150);
@@ -182,11 +181,8 @@ button {
 }
 
 * {
-  scrollbar-width: none;
-}
-
-*::-webkit-scrollbar {
-  display: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-subtle-hover) transparent;
 }
 
 .divider {
@@ -360,27 +356,20 @@ html[data-reduce-motion] .skeletonPulse::after {
 .size-1_2 { font-size: 1.2rem; }
 .size-1_5 { font-size: 1.5rem; }
 
-.caption-small,
-.caption,
-.caption-large { letter-spacing: 0.03em; }
-
-span { letter-spacing: 0.03em; }
-
 .caption-small { font-size: 0.7rem; }
 .caption { font-size: 0.85rem; }
 .caption-large { font-size: 0.89rem; }
 
+/* Small labels stay sentence case: no caps, no wide tracking. */
 .microLabel {
-  font-size: 0.68rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  font-size: 0.8rem;
+  font-weight: 550;
+  letter-spacing: 0.01em;
   opacity: 0.6;
 }
 
 span { font-size: .9rem; }
 
-.uppercase { text-transform: uppercase; letter-spacing: .08em; }
 
 .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .no-wrap { white-space: nowrap; }

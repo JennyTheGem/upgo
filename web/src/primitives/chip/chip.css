@@ -19,21 +19,17 @@
 
 .chip--accent { --chip-tone: var(--tone-accent); }
 .chip--blue { --chip-tone: var(--tone-blue); }
-.chip--sky { --chip-tone: var(--tone-sky); }
 .chip--teal { --chip-tone: var(--tone-teal); }
 .chip--periwinkle { --chip-tone: var(--tone-periwinkle); }
 .chip--green { --chip-tone: var(--tone-green); }
 .chip--amber { --chip-tone: var(--tone-amber); }
-.chip--orange { --chip-tone: var(--tone-orange); }
 .chip--rose { --chip-tone: var(--tone-rose); }
 
-/* Done and dropped are stamped, not removed. */
+/* Done and dropped: outlined, so closed items read apart from open ones. */
 .chip--stamp {
     background-color: transparent;
     border-width: 1.5px;
     border-color: color-mix(in srgb, var(--chip-tone) 70%, transparent);
-    text-transform: uppercase;
-    letter-spacing: .1em;
     font-weight: 700;
 }
 

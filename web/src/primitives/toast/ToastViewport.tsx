@@ -1,5 +1,5 @@
 import "./toast.css"
-import { useEffect, type CSSProperties, type KeyboardEvent } from "react"
+import { useEffect, type KeyboardEvent } from "react"
 import { resolveIconSrc } from "../../utils/iconify.ts"
 import { clearToasts, dismissToast, toastStore, type ToastVariant } from "./toast.ts"
 
@@ -35,7 +35,6 @@ export default function ToastViewport() {
                 title={active.message}
                 onClick={() => dismissToast(active.id)}
                 onKeyDown={onKeyDown}
-                style={{ "--toast-variant-color": meta.color } as CSSProperties}
             >
                 <span className="toastContent">
                     <span className="toastIconWrap" aria-hidden="true">

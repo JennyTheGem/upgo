@@ -8,7 +8,7 @@
     box-sizing: border-box;
 }
 
-/* The rail is a second, darker neutral so the stage reads as the lit area. */
+/* The sidebar is darker than the main view. */
 .appSidebarContent {
     --surface-paint: var(--surface-rail);
     display: flex;

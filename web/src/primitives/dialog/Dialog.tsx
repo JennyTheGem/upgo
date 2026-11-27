@@ -1,5 +1,5 @@
 import "./dialog.css"
-import { useId, useRef, type CSSProperties, type ReactNode, type RefObject } from "react"
+import { useId, useRef, type ReactNode, type RefObject } from "react"
 import { createPortal } from "react-dom"
 import { resolveIconSrc } from "../../utils/iconify.ts"
 import { useEscape, useFocusTrap } from "../../utils/useFocusTrap.ts"
@@ -39,7 +39,6 @@ export default function Dialog({ open, onClose, title, description, icon, role =
                     aria-describedby={description ? descId : undefined}
                     tabIndex={-1}
                     onMouseDown={(e) => e.stopPropagation()}
-                    style={icon ? ({ "--dialog-accent": icon.color } as CSSProperties) : undefined}
                 >
                     <div className="dialogHead">
                         {icon && (

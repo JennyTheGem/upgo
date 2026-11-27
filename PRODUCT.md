@@ -47,3 +47,13 @@ Real goals data from registered projects; no marketing claims needed (personal l
 - The agent is a first-class user: nothing in the UI may drift from what the CLI validates.
 - Glanceable first: what is "now" across projects must be obvious without clicking.
 - Live and trustworthy: the page reflects the files, never a stale copy.
+
+## Design Rules
+
+- Labels are sentence case: `.microLabel` is 0.8rem, 0.01em tracking, no caps. Section titles and status chips too ("done", not "DONE").
+- Body text keeps the font's own tracking; only display headings go negative (`-0.02em`).
+- Colour means something: phase and status get a tone, size and scope chips stay neutral.
+- Focus is a 2px solid accent ring (`--color-focus-ring`), never a tinted one.
+- Icons sit bare in their colour, no tinted rounded square behind them.
+- One primary action per header. Destructive actions live in menus (or the error state that needs them).
+- Comments say what the code does in plain words, no metaphors.

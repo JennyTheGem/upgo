@@ -123,15 +123,13 @@ export default function ProjectView({ id, focus, favorite = false, onFavorite, o
         document.querySelector<HTMLElement>(`[data-item-id="${moved}"] .itemRowToggle`)?.focus()
     }, [file])
 
-    const forget = () => removeProject(id, onChanged)
-    const removeButton = (
-        <Button variant="secondary" imgProps={{ img: "iconify:delete" }} onClick={forget}>
-            Remove
-        </Button>
-    )
-
     if (!data || !file) {
-        if (error) return <ErrorState className="uiContentContainer" message={error} onRetry={reload} action={removeButton} />
+        const remove = (
+            <Button variant="secondary" imgProps={{ img: "iconify:delete" }} onClick={() => removeProject(id, onChanged)}>
+                Remove
+            </Button>
+        )
+        if (error) return <ErrorState className="uiContentContainer" message={error} onRetry={reload} action={remove} />
         return <ProjectSkeleton />
     }
 
@@ -332,7 +330,6 @@ export default function ProjectView({ id, focus, favorite = false, onFavorite, o
                                 onClick={onFavorite}
                             />
                         )}
-                        {removeButton}
                         <Button variant="secondary" imgProps={{ img: "iconify:add" }} onClick={addSection}>
                             Add section
                         </Button>

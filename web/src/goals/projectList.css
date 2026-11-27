@@ -52,10 +52,10 @@
 
 .projectButton:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
 }
 
-/* The active project is the one under the stage light. */
+/* The open project: accent outline. */
 .projectButton--active,
 .projectButton--active:hover {
     background: none;

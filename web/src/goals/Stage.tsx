@@ -19,7 +19,7 @@ function Song({ item, num, onPick }: { item: NowItem; num?: number; onPick: (id:
             <span className="setlistTags">
                 {item.status === "partial" && <span className="setlistPartial caption">partial</span>}
                 {item.size && (
-                    <Chip mono tone="orange" title="Size">
+                    <Chip mono title="Size">
                         {item.size}
                     </Chip>
                 )}

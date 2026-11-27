@@ -13,7 +13,7 @@
     padding: var(--padding-lg) var(--padding-sm) var(--padding-md);
 }
 
-/* One sheet of bands: project facts on the left, its setlist on the right. */
+/* One band per project: facts on the left, now items on the right. */
 .tourGrid {
     list-style: none;
     margin: 0;
@@ -31,7 +31,7 @@
     padding: var(--padding-sm) var(--padding-lg);
 }
 
-/* A flat stage light, no gradient. */
+/* Flat accent tint, no gradient. */
 .tourProject.stage--lit {
     --surface-paint: color-mix(in oklab, var(--color-accent-solid) 13%, var(--surface-bg));
 }
@@ -78,7 +78,7 @@
 
 .tourName:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
 }
 
 .tourProject .setlistSong {
@@ -157,7 +157,7 @@
 .tourIdleItem:focus-visible,
 .tourFinishedName:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
 }
 
 @media (max-width: 640px) {
@@ -241,7 +241,7 @@
 
 .tourRecentItem:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
 }
 
 .tourRecentIcon {

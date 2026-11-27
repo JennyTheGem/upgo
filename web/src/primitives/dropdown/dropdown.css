@@ -27,7 +27,6 @@
 
 .dropdownLabel {
     padding: var(--padding-xs) var(--padding-md);
-    letter-spacing: 0.05em;
 }
 
 .dropdownDivider {
