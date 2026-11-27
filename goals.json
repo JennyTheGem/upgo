@@ -766,17 +766,6 @@
       "note": "Not worth it"
     },
     {
-      "id": "close-goals-from-commit-messages",
-      "section": 1,
-      "title": "Close goals from commit messages",
-      "body": "A commit-msg hook that runs upgo done when the message says closes <id>, so agents never forget to finish an item.",
-      "phase": "maybe",
-      "status": "planned",
-      "size": "M",
-      "created": "2026-11-07",
-      "updated": "2026-11-07"
-    },
-    {
       "id": "upgo-stale",
       "section": 1,
       "title": "upgo stale",
@@ -847,28 +836,6 @@
       "created": "2026-11-07",
       "updated": "2026-11-07",
       "note": "show, edit, done, drop, reopen take a unique prefix; missing ids print did you mean"
-    },
-    {
-      "id": "mcp-server-for-upgo",
-      "section": 1,
-      "title": "MCP server for upgo",
-      "body": "Expose list, show, add and done as MCP tools so agents call upgo natively instead of shelling out.",
-      "phase": "maybe",
-      "status": "planned",
-      "size": "M",
-      "created": "2026-11-07",
-      "updated": "2026-11-07"
-    },
-    {
-      "id": "shell-completions-for-ids-and-sections",
-      "section": 1,
-      "title": "Shell completions for ids and sections",
-      "body": "Tab-complete commands, item ids and section numbers in PowerShell and bash.",
-      "phase": "maybe",
-      "status": "planned",
-      "size": "M",
-      "created": "2026-11-07",
-      "updated": "2026-11-07"
     },
     {
       "id": "rename-projects",
