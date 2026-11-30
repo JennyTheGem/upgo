@@ -164,6 +164,7 @@ export default function ProjectView({ id, focus, favorite = false, onFavorite, o
             if (reason) run({ op: "drop", id: item.id, reason }, true)
         },
         reopen: (item) => run({ op: "reopen", id: item.id }, true),
+        stopWorking: (item) => run({ op: "edit", id: item.id, patch: { working: null } }, true),
         move: (item, dir) => {
             const other = neighbor(groups, item, dir)
             if (!other) return

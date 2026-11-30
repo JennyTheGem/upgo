@@ -10,18 +10,18 @@ Goals live in `goals.json`, managed by the `upgo` CLI. `goals.md` is generated f
 ## Rules
 
 - Never Edit, Write or sed `goals.json` or `goals.md`. A hook blocks it; the CLI validates every write and regenerates `goals.md`.
-- Asked to pick up work with no item named: `upgo next` prints the first now item (else the first next one) in full.
-- Before working on an item, read it in full: `upgo show <id>` (`upgo show <project:id>` for another project, `upgo projects` lists them).
+- Asked to pick up work with no item named: `upgo next` prints the first now item (else the first next one) nobody is working on, in full.
+- Before working on an item, read it in full: `upgo show <id>` (`upgo show <project:id>` for another project, `upgo projects` lists them), then `upgo start <id>` so the user and other agents see it as "working on". An item already marked working belongs to someone else: pick another unless the user named it.
 - Section numbers for `--section N`: `upgo section list` (`upgo section add "<title>"` only when nothing fits).
 - Anything not in `goals.md`: `upgo list --phase later,wayLater,maybe`, `--status done,dropped`, `--section N`, `--search text`, `--all`. Old done items may have moved to `goals-archive.json` (`upgo archive [--months 6]`, only when the user asks); `upgo show <id>` still finds them.
-- Finished: `upgo done <id> --note "<one line on what shipped>"`. Half done: `upgo edit <id> --status partial`. Back to open: `upgo reopen <id>`.
+- Finished: `upgo done <id> --note "<one line on what shipped>"`. Half done: `upgo edit <id> --status partial`. Back to open: `upgo reopen <id>`. Done and drop clear the working mark; leaving it unfinished: `upgo stop <id>`.
 - Found a new bug or gap: `upgo add "<title>" --section N --phase now|next|later --body "<why>" --files <path>` (also `--seam`, `--depends`, `--trap`, `--how`, `--check`, `--size S|M|L`, `--scope a,b`, `--detail docs/goalsDetails/x.md`).
 - Not doing it: `upgo drop <id> --reason "<why>"`, kept so nobody proposes it again. `upgo delete <id>` only for mistakes and duplicates.
 - Only when the user asks for suggestions or ideas: first run `upgo suggestion context` (section numbers, every goal title, every dropped one with the reason it was turned down, and pending suggestions; never re-suggest any of those), then `upgo suggestion add "<title>" --body "<why>" --section N --size S|M|L [--related project:id,...]` (one per idea; always set the section and size you would pick, so the user does not have to). `add` refuses a title that repeats a goal or suggestion and lists the match; only pass `--force` when it is truly different. They land in `suggestions.json` and the dashboard's Suggestions tab, where the user adds them to goals, copies them back to an agent, drops them (saved as a dropped goal) or deletes them. `upgo suggestion list | delete <id...>`. Fix one in place with `upgo suggestion edit <id> [--title t] [--body text] [--section N] [--size S|M|L] [--related ..] [--clear body,section,size,related]`. When the user turns ideas down: `upgo suggestion drop <id...> --reason "<why>" [--section N]` (saved as dropped goals, like the dashboard Drop). When the user picks one to do: `upgo suggestion promote <id> [--section N] [--size S|M|L] [--phase next]` adds it as a goal (its own section and size unless overridden, plus its related refs) and removes the suggestion.
 - Renaming a project: `upgo rename <id> <new-id>`. It updates the registry, the project's own files and every `id:item` ref to it in other registered projects, so commit the changed goals files in each of those repos. Never rename by editing `goals.json`.
 - Something every agent must know before touching an area: `upgo trap add "<title>" --body "<detail>"`.
 - Long-form detail for an open item stays in `docs/goalsDetails/*.md`, linked with `--detail`.
-- Ids: `show`, `edit`, `done`, `drop` and `reopen` take a unique prefix (`upgo done fuzzy`); a typo prints `did you mean`, so retry with that id.
+- Ids: `show`, `edit`, `done`, `drop`, `reopen`, `start` and `stop` take a unique prefix (`upgo done fuzzy`); a typo prints `did you mean`, so retry with that id.
 - `upgo check` must pass; the git pre-commit hook runs it. `upgo check --fix` repairs the safe problems (missing item dates, stale `goals.md`) when `goals.json` is otherwise valid, and reports the rest. Commit `goals.json` and `goals.md` together (and `goals-archive.json` when it changed).
 
 ## Migrate goals

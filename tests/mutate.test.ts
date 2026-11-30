@@ -66,6 +66,15 @@ describe("items", () => {
         expect(get(reopened, "alpha")).not.toHaveProperty("note")
     })
 
+    it("marks work, clears it on done or an edit to done, and skips a no-op", () => {
+        const on = valid(m.setWorking(fixture(), "alpha", true, DAY))
+        expect(get(on, "alpha").working).toBe(true)
+        expect(get(valid(m.editItem(on, "alpha", { status: "done" }, DAY)), "alpha")).not.toHaveProperty("working")
+        const done = m.setStatus(fixture(), "alpha", "done", undefined, D)
+        expect(m.setWorking(done, "alpha", false, DAY)).toBe(done)
+        expect(() => m.setWorking(done, "alpha", true, DAY)).toThrow(/reopen it first/)
+    })
+
     it("deletes, and errors on unknown ids", () => {
         expect(ids(valid(m.deleteItem(fixture(), "beta")))).not.toContain("beta")
         expect(() => m.deleteItem(fixture(), "nope")).toThrow(/no item `nope`/)

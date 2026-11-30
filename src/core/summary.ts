@@ -61,7 +61,7 @@ export function summarize(file: GoalsFile, archived: Item[] = [], now = new Date
     const open = file.items.filter((i) => isOpenStatus(i.status))
     const count = (s: string) => all.filter((i) => i.status === s).length
     const phases = Object.fromEntries(PHASES.map((p) => [p, open.filter((i) => i.phase === p).length])) as Record<Phase, number>
-    const inPhase = (p: Phase) => open.filter((i) => i.phase === p).map(({ id, title, status, size }) => ({ id, title, status, size }))
+    const inPhase = (p: Phase) => open.filter((i) => i.phase === p).map(({ id, title, status, working, size }) => ({ id, title, status, working, size }))
     const updated = file.items.reduce((d, i) => (i.updated > d ? i.updated : d), "") || undefined
     const recent = file.items
         .filter((i) => i.status === "done")

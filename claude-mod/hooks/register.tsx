@@ -9,7 +9,7 @@ const OPEN = (status: string) => status !== 'done' && status !== 'dropped'
 // How often to look for goals.json changes (ms).
 const POLL_MS = 3000
 
-type Item = { id: string; title: string; phase: string; status: string; size?: string }
+type Item = { id: string; title: string; phase: string; status: string; working?: boolean; size?: string }
 type Goals = { project?: string; items?: Item[] } | null
 
 // Nearest goals.json at or above the session root, as upgo finds it. A shell cd moves cwd, not the root.
@@ -63,10 +63,9 @@ export const register: Register = on => {
         </Text>
         {open.length === 0 && <Text dimColor>Nothing open. Add one with `upgo add`.</Text>}
         {Object.entries(PHASES).map(([phase, label]) => {
-          // In-progress first, then the file's own order.
-          const items = open
-            .filter(i => i.phase === phase)
-            .sort((a, b) => Number(b.status === 'partial') - Number(a.status === 'partial'))
+          // Working on first, then partial, then the file's own order.
+          const rank = (i: Item) => (i.working ? 2 : i.status === 'partial' ? 1 : 0)
+          const items = open.filter(i => i.phase === phase).sort((a, b) => rank(b) - rank(a))
           const quiet = QUIET.has(phase)
           return items.length > 0 && (
             <Box flexDirection="column" marginTop={1}>
@@ -76,8 +75,8 @@ export const register: Register = on => {
               </Text>
               {items.map(i => (
                 <Box flexDirection="row" gap={1}>
-                  <Text color={i.status === 'partial' ? ACCENT : undefined} dimColor={i.status !== 'partial'}>
-                    {i.status === 'partial' ? '◐' : '○'}
+                  <Text color={rank(i) ? ACCENT : undefined} dimColor={!rank(i)}>
+                    {i.working ? '●' : i.status === 'partial' ? '◐' : '○'}
                   </Text>
                   <Box flexGrow={1} flexShrink={1}>
                     <Button
@@ -89,6 +88,7 @@ export const register: Register = on => {
                       {i.title}
                     </Button>
                   </Box>
+                  {i.working && <Text color={ACCENT}>working on</Text>}
                   {i.size && <Text dimColor>{i.size}</Text>}
                 </Box>
               ))}

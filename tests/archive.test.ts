@@ -76,6 +76,6 @@ describe("next", () => {
         expect(ok(cli(["next"], { cwd: dir }))).toMatch(/^`delta` Delta/)
         ok(cli(["edit", "delta", "--phase", "later"], { cwd: dir }))
         ok(cli(["done", "beta"], { cwd: dir }))
-        expect(ok(cli(["next"], { cwd: dir }))).toMatch(/nothing in now or next/)
+        expect(ok(cli(["next"], { cwd: dir }))).toMatch(/nothing free in now or next/)
     })
 })

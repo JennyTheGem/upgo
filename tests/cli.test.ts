@@ -302,6 +302,20 @@ describe("writing", () => {
         expect(md).not.toContain("`beta`")
     })
 
+    it("starts and stops work on an item", async () => {
+        const cwd = await registered()
+        expect(ok(cli(["start", "alpha"], { cwd }))).toBe("working on alpha\n")
+        expect(item(cwd, "alpha")?.working).toBe(true)
+        expect(readFileSync(join(cwd, MD), "utf8")).toContain("`alpha` Alpha (now, working on)")
+        expect(ok(cli(["next"], { cwd }))).toMatch(/^`beta`/)
+        expect(ok(cli(["stop", "alpha"], { cwd }))).toBe("stopped alpha\n")
+        expect(item(cwd, "alpha")?.working).toBeUndefined()
+        ok(cli(["start", "alpha"], { cwd }))
+        ok(cli(["done", "alpha"], { cwd }))
+        expect(item(cwd, "alpha")?.working).toBeUndefined()
+        fails(cli(["start", "alpha"], { cwd }), /is done, reopen it first/)
+    })
+
     it("moves items every way", async () => {
         const cwd = await registered()
         const order = () => items(cwd).map((i) => i.id)

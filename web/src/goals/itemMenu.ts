@@ -10,6 +10,7 @@ export type ItemActions = {
     done: (item: Item) => void
     drop: (item: Item) => void
     reopen: (item: Item) => void
+    stopWorking: (item: Item) => void
     move: (item: Item, dir: "up" | "down") => void
     copy: (items: Item[], prompt?: Prompt) => void
     remove: (item: Item) => void
@@ -36,6 +37,7 @@ export function itemMenu(item: Item, a: ItemActions, can: { up: boolean; down: b
                 icon: "iconify:label-outline",
                 items: OPEN_STATUSES.map((s) => ({ type: "item", id: s, label: s, active: item.status === s, onSelect: () => a.status(item, s) })),
             },
+            ...(item.working ? [{ type: "item", id: "stopWorking", label: "Stop working on it", icon: "iconify:pause", onSelect: () => a.stopWorking(item) } as const] : []),
             { type: "item", id: "done", label: "Mark done", icon: "iconify:check-circle-rounded", onSelect: () => a.done(item) },
             { type: "item", id: "drop", label: "Drop", icon: "iconify:block", onSelect: () => a.drop(item) },
         )

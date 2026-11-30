@@ -7,7 +7,7 @@ type Copyable = Pick<Item, "id" | "title" | "body">
 export const PROMPTS = {
     implement: {
         label: "Implement",
-        text: "Implement these goals. Run `upgo show <id>` for each first, and `upgo done <id> --note \"...\"` when one is finished.",
+        text: "Implement these goals. Run `upgo show <id>` and `upgo start <id>` for each first, and `upgo done <id> --note \"...\"` when one is finished.",
     },
     review: {
         label: "Review",

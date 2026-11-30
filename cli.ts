@@ -39,7 +39,7 @@ const HELP = `upgo: structured goals for this project. Never edit goals.json or 
 Reading
   upgo list [--phase now,next] [--status done] [--all] [--section N] [--search text]
   upgo show <id | project:id>         also finds archived items
-  upgo next                           the first now item (else first next) in full, to pick up work
+  upgo next                           the first now item (else first next) nobody is working on, in full
   upgo projects                       registered projects with open counts
 
 Writing (each command validates and regenerates goals.md)
@@ -49,6 +49,8 @@ Writing (each command validates and regenerates goals.md)
   upgo edit <id> [same fields as add] [--clear body,size,scope,pointers,detail,related,note]
   upgo done <id> [--note text]        upgo drop <id> --reason text
   upgo reopen <id>                    upgo delete <id>
+  upgo start <id>                     mark it as being worked on; done and drop clear it
+  upgo stop <id>                      clear the working mark without finishing
   upgo move <id> [--section N] [--before id | --after id | --up | --down]
   upgo section list | add "<title>" [--n N] | rename N "<title>" | move N [--before M] | delete N
   upgo trap list | add "<title>" [--body text] [--id slug] | edit <id> [--title t] [--body text] | delete <id>
@@ -74,7 +76,7 @@ Setup and checks
   upgo config [tray on|off]           show or change settings; tray on makes \`upgo ui\` go to the tray by default
 
 Every command takes --dir <path> or --project <id> to target another project.
-show, edit, done, drop and reopen take a unique id prefix too; a typo suggests the closest id.
+show, edit, done, drop, reopen, start and stop take a unique id prefix too; a typo suggests the closest id.
 Phases: ${PHASES.join(", ")}. Statuses: ${STATUSES.join(", ")}.
 `
 
@@ -173,6 +175,7 @@ function itemText(item: Item, file: GoalsFile): string {
         `§${item.section} ${section?.title ?? ""}`.trim(),
         PHASE_LABEL[item.phase],
         item.status,
+        item.working && "working on",
         item.size,
         item.scope?.join(", "),
     ].filter(Boolean)
@@ -195,7 +198,7 @@ function listText(file: GoalsFile, items: Item[]): string {
         if (!mine.length) continue
         out.push(`## ${s.n}. ${s.title}`)
         for (const i of mine) {
-            const tags = [PHASE_LABEL[i.phase], i.status === "planned" ? "" : i.status].filter(Boolean).join(", ")
+            const tags = [PHASE_LABEL[i.phase], i.status === "planned" ? "" : i.status, i.working ? "working on" : ""].filter(Boolean).join(", ")
             out.push(`- \`${i.id}\` ${i.title} (${tags})`)
         }
         out.push("")
@@ -207,10 +210,11 @@ function listText(file: GoalsFile, items: Item[]): string {
 const STATUS_STYLE: Partial<Record<Item["status"], (s: string) => string>> = { partial: ui.yellow, done: ui.green }
 const phaseCell = (i: Item) => (i.phase === "now" ? ui.bold(PHASE_LABEL.now) : ui.dim(PHASE_LABEL[i.phase]))
 const statusCell = (i: Item) => (STATUS_STYLE[i.status] ?? ui.dim)(i.status)
+const workingCell = (i: Item) => (i.working ? ui.bold("working on") : "")
 
 function itemView(item: Item, file: GoalsFile, note = ""): string {
     const section = file.sections.find((s) => s.n === item.section)
-    const meta = [ui.dim(`§${item.section} ${section?.title ?? ""}`.trim()), phaseCell(item), statusCell(item), item.size, item.scope?.join(", ")]
+    const meta = [ui.dim(`§${item.section} ${section?.title ?? ""}`.trim()), phaseCell(item), statusCell(item), workingCell(item), item.size, item.scope?.join(", ")]
     const out = [ui.heading(item.title, note), ui.line(`${ui.bold(item.id)}   ${meta.filter(Boolean).join(ui.dim(" · "))}`)]
     if (item.body?.trim()) out.push("\n", ui.prose(item.body.trim()))
     const facts: [string, string][] = POINTER_KEYS.flatMap((k) => (item.pointers?.[k] ?? []).map((v, n): [string, string] => [n ? "" : k, v]))
@@ -226,7 +230,7 @@ function listView(file: GoalsFile, items: Item[]): string {
     if (!items.length) return ui.empty("no matching items")
     // Long ids are clipped so titles keep room; a unique id prefix still works for show, edit, done.
     const idW = Math.floor(ui.cols() * 0.3)
-    const rows = items.map((i) => [ui.dim(ui.clip(i.id, idW)), i.title, phaseCell(i), i.status === "planned" ? "" : statusCell(i)])
+    const rows = items.map((i) => [ui.dim(ui.clip(i.id, idW)), i.title, phaseCell(i), i.status === "planned" ? "" : statusCell(i), workingCell(i)])
     const lines = ui.table(rows, { indent: 4, flex: 1 })
     const out = [ui.heading("Goals", file.project)]
     for (const s of file.sections) {
@@ -422,9 +426,9 @@ async function run(argv: string[], io: Io): Promise<number> {
             const file = readGoals(projectDir(values))
             // goals.md order: sections as listed, then items within each.
             const rank = (i: Item) => file.sections.findIndex((s) => s.n === i.section)
-            const open = file.items.filter(isOpen).sort((a, b) => rank(a) - rank(b))
-            const item = open.find((i) => i.phase === "now") ?? open.find((i) => i.phase === "next")
-            const none = "nothing in now or next (see `upgo list`)"
+            const free = file.items.filter((i) => isOpen(i) && !i.working).sort((a, b) => rank(a) - rank(b))
+            const item = free.find((i) => i.phase === "now") ?? free.find((i) => i.phase === "next")
+            const none = "nothing free in now or next (see `upgo list`)"
             if (pretty) io.out(item ? itemView(item, file) : ui.empty(none))
             else io.out(item ? itemText(item, file) : none + "\n")
             return 0
@@ -514,6 +518,15 @@ async function run(argv: string[], io: Io): Promise<number> {
             const note = cmd === "drop" ? need(values.reason, "--reason") : values.note
             await updateGoals(projectDir(values), (file) => m.setStatus(file, (id = m.resolveItem(file, id)), status, note, day))
             say(`${cmd === "reopen" ? "reopened" : status} ${id}`)
+            return 0
+        }
+
+        case "start":
+        case "stop": {
+            const { values, positionals } = parse(rest, TARGET)
+            let id = need(positionals[0], "item id")
+            await updateGoals(projectDir(values), (file) => m.setWorking(file, (id = m.resolveItem(file, id)), cmd === "start", day))
+            say(`${cmd === "start" ? "working on" : "stopped"} ${id}`)
             return 0
         }
 

@@ -150,6 +150,11 @@
     font-weight: 600;
 }
 
+.setlistWorking {
+    color: var(--tone-accent);
+    font-weight: 600;
+}
+
 .setlistMore {
     padding: var(--padding-xs) 0 0 calc(2.25ch + var(--gap-md));
     opacity: .55;

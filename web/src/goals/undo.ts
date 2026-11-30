@@ -37,7 +37,7 @@ export function undoFor(file: GoalsFile, op: Op): Undo | null {
         case "reopen":
             return {
                 message: op.op === "done" ? `Marked ${t} done` : op.op === "drop" ? `Dropped ${t}` : `Reopened ${t}`,
-                ops: [{ op: "edit", id: item.id, patch: { status: item.status, note: item.note ?? null } }],
+                ops: [{ op: "edit", id: item.id, patch: { status: item.status, note: item.note ?? null, working: item.working ?? null } }],
             }
         case "edit": {
             const patch = Object.fromEntries(Object.keys(op.patch).map((k) => [k, item[k as keyof Item] ?? null])) as ItemPatch

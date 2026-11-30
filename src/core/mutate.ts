@@ -1,10 +1,11 @@
 import type { GoalsFile, Item, Section, Status, Suggestion, Trap } from "./schema.ts"
+import { isOpenStatus } from "./vocab.ts"
 import { didYouMean, resolveId } from "./similar.ts"
 import { slugify, uniqueSlug, UpgoError } from "./util.ts"
 
 // Pure edits on a GoalsFile. Each returns a new file; the store validates and writes it.
 
-type Optional = "body" | "size" | "scope" | "pointers" | "detail" | "related" | "note"
+type Optional = "body" | "size" | "scope" | "pointers" | "detail" | "related" | "note" | "working"
 export type ItemInput = Omit<Item, "id" | "status" | "created" | "updated"> & { id?: string; status?: Status; created?: string }
 export type ItemPatch = Partial<Pick<Item, "section" | "title" | "phase" | "status">> & { [K in Optional]?: Item[K] | null }
 export type Position = { section?: number; before?: string; after?: string }
@@ -64,6 +65,8 @@ export function fromSuggestion(s: Suggestion, rest: Pick<ItemInput, "section" | 
 }
 
 export function editItem(file: GoalsFile, id: string, patch: ItemPatch, day: string): GoalsFile {
+    // Done and drop end the work on it, also through `upgo edit --status`.
+    if (patch.status && !isOpenStatus(patch.status)) patch = { working: null, ...patch }
     const f = clone(file)
     const i = indexOf(f, id)
     if (patch.section !== undefined && patch.section !== f.items[i].section) {
@@ -83,6 +86,14 @@ export function setStatus(file: GoalsFile, id: string, status: Status, note: str
     if (note?.trim()) patch.note = note.trim()
     else if (status === "planned" || status === "partial") patch.note = null
     return editItem(file, id, patch, day)
+}
+
+export function setWorking(file: GoalsFile, id: string, on: boolean, day: string): GoalsFile {
+    const item = file.items[indexOf(file, id)]
+    // No change keeps `updated`, which is a done item's done date.
+    if (!!item.working === on) return file
+    if (on && !isOpenStatus(item.status)) throw new UpgoError(`\`${id}\` is ${item.status}, reopen it first`)
+    return editItem(file, id, { working: on || null }, day)
 }
 
 export function deleteItem(file: GoalsFile, id: string): GoalsFile {

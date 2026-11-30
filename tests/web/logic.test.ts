@@ -93,6 +93,15 @@ describe("undoFor", () => {
         expect(strip(undone(before, op))).toEqual(strip(before))
     })
 
+    it.each<Op>([
+        { op: "done", id: "audio-profiles" },
+        { op: "drop", id: "audio-profiles", reason: "nah" },
+    ])("gives back the working mark $op cleared", (op) => {
+        const before = alpha()
+        before.items.find((i) => i.id === "audio-profiles")!.working = true
+        expect(strip(undone(before, op))).toEqual(strip(before))
+    })
+
     it("puts an item that was alone in its section back before the next section", () => {
         const before = alpha()
         before.items = before.items.filter((i) => i.id !== "folder-browse")

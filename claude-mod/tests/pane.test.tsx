@@ -22,6 +22,7 @@ const GOALS = {
     { id: 'b', title: 'Old', phase: 'now', status: 'done' },
     { id: 'c', title: 'Later thing', phase: 'later', status: 'planned' },
     { id: 'd', title: 'Half done', phase: 'now', status: 'partial' },
+    { id: 'e', title: 'On it', phase: 'now', status: 'planned', working: true },
   ],
 }
 
@@ -40,11 +41,11 @@ function serve(on: On, disk: { text?: string; mtimeMs?: number }, reads = { n: 0
   return reads
 }
 
-test('finds goals.json above the root, lists open goals, partial first', async ($, on) => {
+test('finds goals.json above the root, lists open goals, working then partial first', async ($, on) => {
   serve(on, { text: JSON.stringify(GOALS) })
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect((await ui.findAll({ type: 'Button' })).map(b => b.key)).toEqual(['d', 'a', 'c'])
+    expect((await ui.findAll({ type: 'Button' })).map(b => b.key)).toEqual(['e', 'd', 'a', 'c'])
     await ui.unmount()
   }
 })

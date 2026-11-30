@@ -30,6 +30,7 @@ On Windows, `upgo config tray on` makes `upgo ui` run hidden with a tray icon in
 - **Filters** (inside the project): search (id, title, body, pointers), Phase, Status, Section, Size, Scope. Done and dropped items stay hidden until **Show done/dropped** is on. **Clear filters** resets.
 - **Read**: click an item's title to expand its body, pointers and related refs; a button loads its detail file.
 - **Change**: right-click a row or use its ⋮ menu: edit, phase, status, done (optional note), drop (asks a reason, with presets), reopen, move up/down, copy, copy as prompt, delete.
+- **Working on**: an item an agent marked with `upgo start` shows a filled **working on** chip (and the same label in the Tour setlist). Its menu has **Stop working on it** for a mark nobody cleared.
 - **Reorder**: drag a row by its handle, also into another section; dropping on a section header puts it at the end. Keyboard: Alt+Up / Alt+Down.
 - **Sections**: **Add section** in the header; a section's ⋮ menu renames, moves, adds an item to it or deletes it (only when it holds no items at all). A section with no open items shows as closed.
 - **Copy for an agent**: tick items (shift-click for a range), press **Copy** in the bar at the bottom, paste into Claude. It gets `id: title` plus the body and reads the rest itself with `upgo show <id>`. **Copy as** (and **Copy as prompt** in a row's menu) puts a line on top that tells the agent what to do: **Implement**, **Review** or **Plan**.
@@ -42,8 +43,8 @@ On Windows, `upgo config tray on` makes `upgo ui` run hidden with a tray icon in
 
 Agents follow the `upgo` skill. In practice:
 
-- "work on `random-logouts`": the agent runs `upgo show`, does the work, then `upgo done <id> --note "..."`.
-- "pick up the next thing": `upgo next` prints the top now item (else the first next one) in full.
+- "work on `random-logouts`": the agent runs `upgo show` and `upgo start`, does the work, then `upgo done <id> --note "..."`.
+- "pick up the next thing": `upgo next` prints the top now item (else the first next one) nobody is working on, in full.
 - "what's in way later?": `upgo list --phase wayLater`. Done work: `upgo list --status done --section 5`.
 - Bugs or gaps they find are added with `upgo add`; things everyone must know before touching an area become traps (`upgo trap add`).
 - They cannot hand-edit `goals.json` or `goals.md`: a Claude hook blocks it.
@@ -62,11 +63,12 @@ Agents follow the `upgo` skill. In practice:
 upgo projects                                  registered projects, open counts
 upgo list [--phase later,wayLater] [--status done] [--section 5] [--search text] [--all]
 upgo show <id>                                 one item in full (also project:id, also archived ones)
-upgo next                                      the first now item (else first next) in full
+upgo next                                      the first now item (else first next) nobody is working on, in full
 upgo add "Title" --section 5 --phase next --body "why" --files src/x.ts --size S
 upgo edit <id> --phase later --status partial  same fields as add; --clear body,size,...
 upgo done <id> --note "what shipped"           upgo drop <id> --reason "why not"
 upgo reopen <id>                               upgo delete <id>   (mistakes and duplicates only)
+upgo start <id>                                mark it as being worked on   upgo stop <id>   clear that
 upgo move <id> --section 3 | --before <id> | --after <id> | --up | --down
 upgo section list | add "Title" | rename 3 "Title" | move 3 --before 1 | delete 3
 upgo trap list | add "Title" --body "..." | edit <id> | delete <id>
@@ -82,11 +84,11 @@ upgo ui [--port 4141] [--no-open] [--tray | --no-tray]
 upgo config [tray on|off]                      show or change settings
 ```
 
-Every command works from inside the project folder, or anywhere with `--dir <path>` / `--project <id>`. `show`, `edit`, `done`, `drop` and `reopen` also take a unique id prefix, and a typo suggests the closest id.
+Every command works from inside the project folder, or anywhere with `--dir <path>` / `--project <id>`. `show`, `edit`, `done`, `drop`, `reopen`, `start` and `stop` also take a unique id prefix, and a typo suggests the closest id.
 
 ## What a project holds
 
-- **`goals.json`** (committed with the repo): the source of truth. Sections (`n` is the § number, array order is display order), traps, and items. An item has an `id` (slug, unique per project), `section`, `title`, optional `body`, `phase` (`now`, `next`, `later`, `wayLater`, `maybe`), `status` (`planned`, `partial`, `done`, `dropped`), `size` (`S`/`M`/`L`), `scope`, `pointers` (`files`, `seam`, `depends`, `trap`, `how`, `check`, `options`, `where`), `detail` (a `.md` file in the repo), `related` (`project:id` refs, also across projects), dates, and `note` (done note or drop reason). Done and dropped items stay in the file until `upgo archive` moves done ones older than N months (default 6) to `goals-archive.json` (committed too). Archived items still resolve as `related` refs, show with `upgo show`, block repeat suggestions and still count toward the dashboard's done and %; dropped ones always stay.
+- **`goals.json`** (committed with the repo): the source of truth. Sections (`n` is the § number, array order is display order), traps, and items. An item has an `id` (slug, unique per project), `section`, `title`, optional `body`, `phase` (`now`, `next`, `later`, `wayLater`, `maybe`), `status` (`planned`, `partial`, `done`, `dropped`), `size` (`S`/`M`/`L`), `scope`, `pointers` (`files`, `seam`, `depends`, `trap`, `how`, `check`, `options`, `where`), `detail` (a `.md` file in the repo), `related` (`project:id` refs, also across projects), dates, `note` (done note or drop reason) and `working` (true while someone is on it: `upgo start` sets it, `upgo stop`, done and drop clear it). Done and dropped items stay in the file until `upgo archive` moves done ones older than N months (default 6) to `goals-archive.json` (committed too). Archived items still resolve as `related` refs, show with `upgo show`, block repeat suggestions and still count toward the dashboard's done and %; dropped ones always stay.
 - **`goals.md`** (committed, generated): what CLAUDE.md auto-loads with `@goals.md`. Traps, then the open now/next/later items one line each; way later and maybe show as counts; done and dropped never appear.
 - **`suggestions.json`** (gitignored by `upgo init` in a git repo): ideas an agent left for the user, managed with `upgo suggestion`, never in `goals.md`.
 - **`docs/goalsDetails/*.md`**: long-form detail for an open item, linked through `detail`.

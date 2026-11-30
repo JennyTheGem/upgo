@@ -1,4 +1,5 @@
 import type { GoalsFile } from "./schema.ts"
+import { isOpenStatus } from "./vocab.ts"
 
 export const EM_DASH = "\u2014"
 
@@ -17,6 +18,7 @@ export function localIssues(file: GoalsFile): string[] {
     for (const item of file.items) {
         if (!sections.has(item.section)) issues.push(`item \`${item.id}\` is in section ${item.section}, which does not exist`)
         if (item.status === "dropped" && !item.note?.trim()) issues.push(`dropped item \`${item.id}\` needs a reason in \`note\``)
+        if (item.working && !isOpenStatus(item.status)) issues.push(`${item.status} item \`${item.id}\` cannot be marked working`)
         for (const ref of item.related ?? []) {
             if (ref === `${file.project}:${item.id}`) issues.push(`item \`${item.id}\` relates to itself`)
         }

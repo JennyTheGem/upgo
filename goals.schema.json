@@ -111,6 +111,10 @@
               "dropped"
             ]
           },
+          "working": {
+            "type": "boolean",
+            "const": true
+          },
           "size": {
             "type": "string",
             "enum": [

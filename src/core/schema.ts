@@ -27,6 +27,8 @@ export const itemSchema = z.strictObject({
     body: z.string().optional(),
     phase: z.enum(PHASES),
     status: z.enum(STATUSES),
+    // Someone is on it right now: `upgo start` sets it, `upgo stop`, done and drop clear it.
+    working: z.literal(true).optional(),
     size: z.enum(SIZES).optional(),
     scope: list.optional(),
     pointers: pointersSchema.optional(),

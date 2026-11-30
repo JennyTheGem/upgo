@@ -27,6 +27,7 @@ export const itemPatchSchema = z.strictObject({
     detail: clearable(s.detail.unwrap()),
     related: clearable(s.related.unwrap()),
     note: clearable(z.string()),
+    working: clearable(s.working.unwrap()),
 })
 
 const t = trapSchema.shape

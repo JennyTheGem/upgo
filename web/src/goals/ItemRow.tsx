@@ -68,6 +68,11 @@ export default function ItemRow({ item, expanded, selected, dropBefore, api, ref
                     <span className="itemId Inconsolata caption truncate">{item.id}</span>
                 </button>
                 <span className="itemChips">
+                    {item.working && (
+                        <Chip tone="accent" solid title="Someone is working on this">
+                            working on
+                        </Chip>
+                    )}
                     <Chip tone={PHASE_TONE[item.phase]} title="Phase">
                         {PHASE_LABEL[item.phase]}
                     </Chip>

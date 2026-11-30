@@ -33,5 +33,12 @@
     font-weight: 700;
 }
 
+/* Live state, like "working on": filled so it reads before the tags beside it. */
+.chip--solid {
+    background-color: color-mix(in oklab, var(--chip-tone) 50%, black);
+    border-color: color-mix(in oklab, var(--chip-tone) 60%, transparent);
+    color: var(--color-white);
+}
+
 .chip--button:hover { background-color: color-mix(in srgb, var(--chip-tone) 18%, transparent); }
 .chip--button:focus-visible { outline: 2px solid var(--chip-tone); outline-offset: 2px; }
