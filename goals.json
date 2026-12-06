@@ -881,6 +881,15 @@
       "created": "2026-11-30",
       "updated": "2026-11-30",
       "note": "upgo start/stop set a working flag; next skips it; dashboard chip + Stop menu entry; pane sorts it first"
+    },
+    {
+      "id": "upgo-merge-command",
+      "section": 1,
+      "title": "upgo merge command",
+      "phase": "later",
+      "status": "planned",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
     }
   ]
 }
