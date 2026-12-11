@@ -218,6 +218,20 @@ test('next up skips goals someone works on and fills the prompt', async ($, on) 
   await ui.unmount()
 })
 
+test('a working mark older than 12 hours is free again', async ($, on) => {
+  let filled = ''
+  const stale = { ...RICH, items: RICH.items.map(i => (i.id === 'w' ? { ...i, working: '2020-01-01T00:00:00.000Z' } : i)) }
+  serve(on, { text: JSON.stringify(stale) })
+  on('prompt.fill', (_, e) => {
+    filled = e.text
+    return { isFilled: true }
+  })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'next' })
+  expect(filled).toBe('Work on upgo goal w: Taken')
+  await ui.unmount()
+})
+
 for (const statusLine of [true, false]) {
   test(`the status line shows this chat's goal only with the setting ${statusLine ? 'on' : 'off'}`, { options: { statusLine } }, async ($, on) => {
     const status: (string | undefined)[] = []

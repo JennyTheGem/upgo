@@ -2,6 +2,7 @@ import fsp from "node:fs/promises"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { formatIssues, goalsFileSchema, SCHEMA_URL, type GoalsFile } from "./schema.ts"
+import { expireWorking } from "./mutate.ts"
 import { localIssues } from "./rules.ts"
 import { render } from "./render.ts"
 import { UpgoError } from "./util.ts"
@@ -113,6 +114,7 @@ export async function saveGoals(dir: string, file: GoalsFile): Promise<GoalsFile
     return clean
 }
 
+// Every write also clears expired working marks.
 export async function updateGoals(dir: string, mutate: (file: GoalsFile) => GoalsFile): Promise<GoalsFile> {
-    return withLock(join(dir, GOALS), async () => saveGoals(dir, mutate(readGoals(dir))))
+    return withLock(join(dir, GOALS), async () => saveGoals(dir, mutate(expireWorking(readGoals(dir)))))
 }

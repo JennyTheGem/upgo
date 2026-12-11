@@ -1,7 +1,7 @@
 import * as m from "../src/core/mutate.ts"
 import { applyOp, opSchema } from "../src/core/ops.ts"
 import { localIssues } from "../src/core/rules.ts"
-import { goalsFileSchema, type GoalsFile } from "../src/core/schema.ts"
+import { goalsFileSchema, isWorking, WORKING_HOURS, type GoalsFile } from "../src/core/schema.ts"
 import { D, fixture } from "./helpers.ts"
 
 const DAY = "2026-10-12"
@@ -67,12 +67,29 @@ describe("items", () => {
     })
 
     it("marks work, clears it on done or an edit to done, and skips a no-op", () => {
-        const on = valid(m.setWorking(fixture(), "alpha", true, DAY))
-        expect(get(on, "alpha").working).toBe(true)
+        const at = new Date("2026-10-12T08:00:00Z")
+        const on = valid(m.setWorking(fixture(), "alpha", true, DAY, at))
+        expect(get(on, "alpha").working).toBe(at.toISOString())
         expect(get(valid(m.editItem(on, "alpha", { status: "done" }, DAY)), "alpha")).not.toHaveProperty("working")
         const done = m.setStatus(fixture(), "alpha", "done", undefined, D)
         expect(m.setWorking(done, "alpha", false, DAY)).toBe(done)
         expect(() => m.setWorking(done, "alpha", true, DAY)).toThrow(/reopen it first/)
+    })
+
+    it("expires working marks after WORKING_HOURS, renewed by starting again", () => {
+        const at = new Date("2026-10-12T08:00:00Z")
+        const later = (h: number) => new Date(at.getTime() + h * 3_600_000)
+        const on = m.setWorking(fixture(), "alpha", true, DAY, at)
+        expect(m.expireWorking(on, later(WORKING_HOURS - 1))).toBe(on)
+        const expired = valid(m.expireWorking(on, later(WORKING_HOURS)))
+        expect(get(expired, "alpha")).not.toHaveProperty("working")
+        expect(get(expired, "alpha").updated).toBe(DAY)
+        const renewed = m.setWorking(on, "alpha", true, DAY, later(WORKING_HOURS - 1))
+        expect(m.expireWorking(renewed, later(WORKING_HOURS))).toBe(renewed)
+        // An old `true` mark counts from local midnight of its `updated` day, not UTC midnight.
+        const legacy = valid(m.editItem(fixture(), "alpha", { working: true }, DAY))
+        expect(isWorking(get(legacy, "alpha"), new Date(2026, 9, 12, WORKING_HOURS - 1))).toBe(true)
+        expect(get(m.expireWorking(legacy, new Date(2026, 9, 12, WORKING_HOURS)), "alpha")).not.toHaveProperty("working")
     })
 
     it("deletes, and errors on unknown ids", () => {

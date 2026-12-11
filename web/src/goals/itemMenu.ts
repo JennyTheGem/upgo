@@ -1,4 +1,4 @@
-import { OPEN_STATUSES, PHASES, PHASE_LABEL, isOpenStatus, type Phase, type Status } from "../../../src/core/vocab.ts"
+import { OPEN_STATUSES, PHASES, PHASE_LABEL, isOpenStatus, isWorking, type Phase, type Status } from "../../../src/core/vocab.ts"
 import type { Item, Section } from "../../../src/core/schema.ts"
 import type { DropdownEntry } from "../primitives/dropdown/dropdown.tsx"
 import { PROMPTS, type Prompt } from "./format.ts"
@@ -37,7 +37,7 @@ export function itemMenu(item: Item, a: ItemActions, can: { up: boolean; down: b
                 icon: "iconify:label-outline",
                 items: OPEN_STATUSES.map((s) => ({ type: "item", id: s, label: s, active: item.status === s, onSelect: () => a.status(item, s) })),
             },
-            ...(item.working ? [{ type: "item", id: "stopWorking", label: "Stop working on it", icon: "iconify:pause", onSelect: () => a.stopWorking(item) } as const] : []),
+            ...(isWorking(item) ? [{ type: "item", id: "stopWorking", label: "Stop working on it", icon: "iconify:pause", onSelect: () => a.stopWorking(item) } as const] : []),
             { type: "item", id: "done", label: "Mark done", icon: "iconify:check-circle-rounded", onSelect: () => a.done(item) },
             { type: "item", id: "drop", label: "Drop", icon: "iconify:block", onSelect: () => a.drop(item) },
         )

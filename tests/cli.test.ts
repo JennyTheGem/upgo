@@ -305,7 +305,7 @@ describe("writing", () => {
     it("starts and stops work on an item", async () => {
         const cwd = await registered()
         expect(ok(cli(["start", "alpha"], { cwd }))).toBe("working on alpha\n")
-        expect(item(cwd, "alpha")?.working).toBe(true)
+        expect(item(cwd, "alpha")?.working).toMatch(/^\d{4}-\d\d-\d\dT/)
         expect(readFileSync(join(cwd, MD), "utf8")).toContain("`alpha` Alpha (now, working on)")
         expect(ok(cli(["next"], { cwd }))).toMatch(/^`beta`/)
         expect(ok(cli(["stop", "alpha"], { cwd }))).toBe("stopped alpha\n")
@@ -314,6 +314,19 @@ describe("writing", () => {
         ok(cli(["done", "alpha"], { cwd }))
         expect(item(cwd, "alpha")?.working).toBeUndefined()
         fails(cli(["start", "alpha"], { cwd }), /is done, reopen it first/)
+    })
+
+    it("frees a mark older than 12 hours and clears it on the next write", async () => {
+        const stale = fixture()
+        stale.items[0].working = "2020-01-01T00:00:00.000Z"
+        const cwd = await registered(stale)
+        expect(ok(cli(["next"], { cwd }))).toMatch(/^`alpha`/)
+        expect(ok(cli(["show", "alpha"], { cwd }))).not.toContain("working on")
+        expect(item(cwd, "alpha")?.working).toBe("2020-01-01T00:00:00.000Z")
+        ok(cli(["edit", "beta", "--size", "M"], { cwd }))
+        expect(item(cwd, "alpha")).not.toHaveProperty("working")
+        expect(item(cwd, "alpha")?.updated).toBe(stale.items[0].updated)
+        expect(readFileSync(join(cwd, MD), "utf8")).toContain("`alpha` Alpha (now)")
     })
 
     it("moves items every way", async () => {

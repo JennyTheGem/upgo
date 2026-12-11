@@ -1,6 +1,6 @@
 import type { GoalsFile, Item } from "./schema.ts"
 import { today } from "./util.ts"
-import { PHASES, isOpenStatus, type Phase, type Size } from "./vocab.ts"
+import { PHASES, isOpenStatus, isWorking, type Phase, type Size } from "./vocab.ts"
 
 // Done items per project the dashboard gets, newest first.
 export const RECENT = 5
@@ -61,7 +61,7 @@ export function summarize(file: GoalsFile, archived: Item[] = [], now = new Date
     const open = file.items.filter((i) => isOpenStatus(i.status))
     const count = (s: string) => all.filter((i) => i.status === s).length
     const phases = Object.fromEntries(PHASES.map((p) => [p, open.filter((i) => i.phase === p).length])) as Record<Phase, number>
-    const inPhase = (p: Phase) => open.filter((i) => i.phase === p).map(({ id, title, status, working, size }) => ({ id, title, status, working, size }))
+    const inPhase = (p: Phase) => open.filter((i) => i.phase === p).map((i) => ({ id: i.id, title: i.title, status: i.status, working: isWorking(i, now) || undefined, size: i.size }))
     const updated = file.items.reduce((d, i) => (i.updated > d ? i.updated : d), "") || undefined
     const recent = file.items
         .filter((i) => i.status === "done")

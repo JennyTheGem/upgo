@@ -9,7 +9,7 @@ import { ARCHIVE, archiveDone, DEFAULT_ARCHIVE_MONTHS, monthsBefore, readArchive
 import { checkProject, fixProject, refChecker } from "./src/core/check.ts"
 import * as m from "./src/core/mutate.ts"
 import { checkRegistrable, findEntry, forget, readRegistry, register } from "./src/core/registry.ts"
-import { isManaged, isOpen, PHASE_LABEL, PHASES, POINTER_KEYS, SIZES, STATUSES, type GoalsFile, type Item, type Pointers } from "./src/core/schema.ts"
+import { isManaged, isOpen, isWorking, PHASE_LABEL, PHASES, POINTER_KEYS, SIZES, STATUSES, type GoalsFile, type Item, type Pointers } from "./src/core/schema.ts"
 import { renameProject } from "./src/core/rename.ts"
 import { resolveId } from "./src/core/similar.ts"
 import { readSettings, writeSettings } from "./src/core/settings.ts"
@@ -49,7 +49,7 @@ Writing (each command validates and regenerates goals.md)
   upgo edit <id> [same fields as add] [--clear body,size,scope,pointers,detail,related,note]
   upgo done <id> [--note text]        upgo drop <id> --reason text
   upgo reopen <id>                    upgo delete <id>
-  upgo start <id>                     mark it as being worked on; done and drop clear it
+  upgo start <id>                     mark it as being worked on (again renews it); done and drop clear it, it expires after 12h
   upgo stop <id>                      clear the working mark without finishing
   upgo move <id> [--section N] [--before id | --after id | --up | --down]
   upgo section list | add "<title>" [--n N] | rename N "<title>" | move N [--before M] | delete N
@@ -175,7 +175,7 @@ function itemText(item: Item, file: GoalsFile): string {
         `§${item.section} ${section?.title ?? ""}`.trim(),
         PHASE_LABEL[item.phase],
         item.status,
-        item.working && "working on",
+        isWorking(item) && "working on",
         item.size,
         item.scope?.join(", "),
     ].filter(Boolean)
@@ -198,7 +198,7 @@ function listText(file: GoalsFile, items: Item[]): string {
         if (!mine.length) continue
         out.push(`## ${s.n}. ${s.title}`)
         for (const i of mine) {
-            const tags = [PHASE_LABEL[i.phase], i.status === "planned" ? "" : i.status, i.working ? "working on" : ""].filter(Boolean).join(", ")
+            const tags = [PHASE_LABEL[i.phase], i.status === "planned" ? "" : i.status, isWorking(i) ? "working on" : ""].filter(Boolean).join(", ")
             out.push(`- \`${i.id}\` ${i.title} (${tags})`)
         }
         out.push("")
@@ -210,7 +210,7 @@ function listText(file: GoalsFile, items: Item[]): string {
 const STATUS_STYLE: Partial<Record<Item["status"], (s: string) => string>> = { partial: ui.yellow, done: ui.green }
 const phaseCell = (i: Item) => (i.phase === "now" ? ui.bold(PHASE_LABEL.now) : ui.dim(PHASE_LABEL[i.phase]))
 const statusCell = (i: Item) => (STATUS_STYLE[i.status] ?? ui.dim)(i.status)
-const workingCell = (i: Item) => (i.working ? ui.bold("working on") : "")
+const workingCell = (i: Item) => (isWorking(i) ? ui.bold("working on") : "")
 
 function itemView(item: Item, file: GoalsFile, note = ""): string {
     const section = file.sections.find((s) => s.n === item.section)
@@ -426,7 +426,7 @@ async function run(argv: string[], io: Io): Promise<number> {
             const file = readGoals(projectDir(values))
             // goals.md order: sections as listed, then items within each.
             const rank = (i: Item) => file.sections.findIndex((s) => s.n === i.section)
-            const free = file.items.filter((i) => isOpen(i) && !i.working).sort((a, b) => rank(a) - rank(b))
+            const free = file.items.filter((i) => isOpen(i) && !isWorking(i)).sort((a, b) => rank(a) - rank(b))
             const item = free.find((i) => i.phase === "now") ?? free.find((i) => i.phase === "next")
             const none = "nothing free in now or next (see `upgo list`)"
             if (pretty) io.out(item ? itemView(item, file) : ui.empty(none))

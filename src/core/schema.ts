@@ -27,8 +27,9 @@ export const itemSchema = z.strictObject({
     body: z.string().optional(),
     phase: z.enum(PHASES),
     status: z.enum(STATUSES),
-    // Someone is on it right now: `upgo start` sets it, `upgo stop`, done and drop clear it.
-    working: z.literal(true).optional(),
+    // When someone started on it: `upgo start` sets or renews it, `upgo stop`, done and drop clear it,
+    // and it expires after WORKING_HOURS. Older files hold `true`.
+    working: z.union([z.literal(true), z.iso.datetime()]).optional(),
     size: z.enum(SIZES).optional(),
     scope: list.optional(),
     pointers: pointersSchema.optional(),

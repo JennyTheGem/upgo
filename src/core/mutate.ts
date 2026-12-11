@@ -1,5 +1,5 @@
 import type { GoalsFile, Item, Section, Status, Suggestion, Trap } from "./schema.ts"
-import { isOpenStatus } from "./vocab.ts"
+import { isOpenStatus, isWorking } from "./vocab.ts"
 import { didYouMean, resolveId } from "./similar.ts"
 import { slugify, uniqueSlug, UpgoError } from "./util.ts"
 
@@ -88,12 +88,20 @@ export function setStatus(file: GoalsFile, id: string, status: Status, note: str
     return editItem(file, id, patch, day)
 }
 
-export function setWorking(file: GoalsFile, id: string, on: boolean, day: string): GoalsFile {
+// Starting again renews the mark.
+export function setWorking(file: GoalsFile, id: string, on: boolean, day: string, now = new Date()): GoalsFile {
     const item = file.items[indexOf(file, id)]
     // No change keeps `updated`, which is a done item's done date.
-    if (!!item.working === on) return file
+    if (!on && !item.working) return file
     if (on && !isOpenStatus(item.status)) throw new UpgoError(`\`${id}\` is ${item.status}, reopen it first`)
-    return editItem(file, id, { working: on || null }, day)
+    return editItem(file, id, { working: on ? now.toISOString() : null }, day)
+}
+
+// Clears expired working marks. Keeps `updated`: expiring is not a change to the item.
+export function expireWorking(file: GoalsFile, now = new Date()): GoalsFile {
+    const stale = (i: Item) => !!i.working && !isWorking(i, now)
+    if (!file.items.some(stale)) return file
+    return { ...file, items: file.items.map((i) => (stale(i) ? applyPatch(i, { working: null }) : i)) }
 }
 
 export function deleteItem(file: GoalsFile, id: string): GoalsFile {

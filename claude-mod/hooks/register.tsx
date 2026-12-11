@@ -23,7 +23,8 @@ type Item = {
   title: string
   phase: string
   status: string
-  working?: boolean
+  working?: true | string
+  updated?: string
   size?: string
   body?: string
   note?: string
@@ -47,8 +48,12 @@ async function locate($: EngineInterface): Promise<string> {
 async function readGoals($: EngineInterface): Promise<Goals> {
   return JSON.parse(await $.fs.read(await locate($)))
 }
+// As upgo's isWorking: a mark expires 12 hours after it started, an old `true` one 12 hours after local midnight of its
+// `updated` day. An unknown start (NaN) stays.
+const expired = (i: Item) => !!i.working && Date.now() - Date.parse(i.working === true ? `${i.updated}T00:00` : i.working) >= 12 * 3_600_000
 // A Button without a title is refused and blanks the whole pane.
-const itemsOf = (goals: Goals) => (Array.isArray(goals?.items) ? goals.items : []).filter(i => typeof i?.title === 'string')
+const itemsOf = (goals: Goals) =>
+  (Array.isArray(goals?.items) ? goals.items : []).filter(i => typeof i?.title === 'string').map(i => (expired(i) ? { ...i, working: undefined } : i))
 const filesOf = (i: Item) => (Array.isArray(i.pointers?.files) ? i.pointers.files.filter(f => typeof f === 'string') : [])
 const prompt = (i: Item) => `Work on upgo goal ${i.id}: ${i.title}`
 

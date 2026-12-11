@@ -1,6 +1,6 @@
 import "./itemRow.css"
 import type { DragEvent, MouseEvent, Ref } from "react"
-import { PHASE_LABEL, isOpenStatus, type Phase, type Status } from "../../../src/core/vocab.ts"
+import { PHASE_LABEL, isOpenStatus, isWorking, type Phase, type Status } from "../../../src/core/vocab.ts"
 import type { Item } from "../../../src/core/schema.ts"
 import Button from "../primitives/button/Button.tsx"
 import Chip, { type ChipTone } from "../primitives/chip/Chip.tsx"
@@ -68,7 +68,7 @@ export default function ItemRow({ item, expanded, selected, dropBefore, api, ref
                     <span className="itemId Inconsolata caption truncate">{item.id}</span>
                 </button>
                 <span className="itemChips">
-                    {item.working && (
+                    {isWorking(item) && (
                         <Chip tone="accent" solid title="Someone is working on this">
                             working on
                         </Chip>
