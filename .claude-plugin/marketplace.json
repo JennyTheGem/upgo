@@ -1,0 +1,7 @@
+{
+  "name": "upgo",
+  "owner": { "name": "Uplift Beyond" },
+  "plugins": [
+    { "name": "upgo-goals", "source": "./claude-mod", "description": "Pane with the open upgo goals of this project" }
+  ]
+}

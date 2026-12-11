@@ -1,1 +1,14 @@
-{ "name": "upgo-goals", "version": "0.1.1", "description": "Pane with the open upgo goals of this project" }
+{
+  "name": "upgo-goals",
+  "version": "0.1.1",
+  "description": "Pane with the open upgo goals of this project",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "statusLine": {
+      "type": "boolean",
+      "title": "Goal in status line",
+      "description": "Show the goal this chat works on in the status line",
+      "default": false
+    }
+  }
+}
