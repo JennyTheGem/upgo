@@ -242,6 +242,14 @@ button {
   -webkit-mask-position: center;
 }
 
+/* Forced colors swap background-color for Canvas, which would hide the glyph. */
+@media (forced-colors: active) {
+  .iconMask {
+    forced-color-adjust: none;
+    background-color: CanvasText !important;
+  }
+}
+
 /* A dragged item hovers this drop target. Dashed reads as "drop here". */
 .dropTargetOver {
   background-color: var(--color-accent);
