@@ -1,0 +1,577 @@
+/* physical-file: the island edge flares and its shift are physical, mirrored through --bey-isl-dir. */
+.beyIsland {
+    --bey-isl-radius: var(--radius-xl);
+    --bey-isl-shoulder: var(--radius-md);
+    /* How many times wider than deep the shoulders reach. */
+    --bey-isl-spread: 2;
+    --bey-isl-max: min(28rem, 92vw);
+    --bey-isl-card: min(22rem, 92vw);
+    /* How far the compact glyph sits above the middle on the edge placement. */
+    --bey-isl-lift: 0.2em;
+    /* The glyph's inks on the dark island. */
+    --bey-pixel-ink: var(--color-island-ink);
+    --bey-pixel-success: var(--color-island-success);
+    --bey-pixel-danger: var(--color-island-danger);
+    --bey-pixel-warning: var(--color-island-warning);
+    --bey-pixel-hot: var(--color-on-island);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.3;
+    color: var(--color-on-island);
+}
+
+/* Physical: translate is, so it stays centred in right to left text. */
+.beyIsland[data-placement="edge"] {
+    position: absolute;
+    inset-block-start: 0;
+    left: 50%;
+    z-index: var(--z-card);
+    translate: calc(-50% - var(--bey-isl-shift, 0px) * var(--bey-isl-dir)) var(--bey-isl-y, 0);
+}
+
+/* The aside sits on the inline end, so the pair centres the other way in right to left text. */
+.beyIsland {
+    --bey-isl-dir: 1;
+}
+
+.beyIsland:dir(rtl) {
+    --bey-isl-dir: -1;
+}
+
+.beyIsland[data-placement="float"] {
+    translate: calc(var(--bey-isl-shift, 0px) * var(--bey-isl-dir) * -1) 0;
+}
+
+/* A touch swipe up hides it, so vertical pans on it are its own. */
+.beyIsland[data-swipe] {
+    touch-action: pan-x pinch-zoom;
+}
+
+.beyIsland-body {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: clip;
+    background: var(--color-island);
+    border-radius: var(--radius-pill);
+    /* The ring while it waits on the user, inside the pill so the size holds. */
+    box-shadow: inset 0 0 0 var(--focus-ring-width) transparent;
+    transition: box-shadow var(--duration-default) ease-out;
+}
+
+.beyIsland[data-attention] .beyIsland-body {
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-island-warning);
+}
+
+.beyIsland:has(.beyIsland-trigger:focus-visible, .beyIsland-head:focus-visible) .beyIsland-body {
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+/* Focus lands on the head when its card goes away and no button is left; the body draws the ring. */
+.beyIsland-head:focus-visible {
+    outline: none;
+}
+
+/* A pill while it is one line tall, rounding off to a card's corners as it grows into one. */
+.beyIsland[data-placement="float"] .beyIsland-body {
+    border-radius: min(var(--radius-pill), calc(var(--bey-isl-h, 999px) / 2), max(var(--bey-isl-radius), calc(var(--bey-isl-head, 999px) / 2)));
+}
+
+.beyIsland[data-placement="edge"] .beyIsland-body {
+    border-radius: 0 0 var(--bey-isl-radius) var(--bey-isl-radius);
+}
+
+/* The shoulders: a wide quarter ellipse, flat where it leaves the top edge and upright where it meets the side,
+   so the edge flows into the island. The pill's shrink with it as it folds; the bubble hangs the same way. */
+.beyIsland[data-placement="edge"]::before,
+.beyIsland[data-placement="edge"]::after {
+    --bey-isl-s: min(var(--bey-isl-shoulder), var(--bey-isl-h, var(--bey-isl-shoulder)));
+}
+
+.beyIsland[data-placement="edge"] .beyIsland-bubble::before,
+.beyIsland[data-placement="edge"] .beyIsland-bubble::after {
+    --bey-isl-s: var(--bey-isl-shoulder);
+}
+
+.beyIsland[data-placement="edge"]::before,
+.beyIsland[data-placement="edge"]::after,
+.beyIsland[data-placement="edge"] .beyIsland-bubble::before,
+.beyIsland[data-placement="edge"] .beyIsland-bubble::after {
+    --bey-isl-sw: calc(var(--bey-isl-s) * var(--bey-isl-spread));
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: var(--bey-isl-sw);
+    block-size: var(--bey-isl-s);
+    pointer-events: none;
+}
+
+.beyIsland[data-placement="edge"]::before,
+.beyIsland[data-placement="edge"] .beyIsland-bubble::before {
+    right: 100%;
+    background: radial-gradient(var(--bey-isl-sw) var(--bey-isl-s) at 0 100%, transparent 100%, var(--color-island) calc(100% + 0.5px));
+}
+
+.beyIsland[data-placement="edge"]::after,
+.beyIsland[data-placement="edge"] .beyIsland-bubble::after {
+    left: 100%;
+    background: radial-gradient(var(--bey-isl-sw) var(--bey-isl-s) at 100% 100%, transparent 100%, var(--color-island) calc(100% + 0.5px));
+}
+
+.beyIsland-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--gap-2xs);
+    inline-size: max-content;
+    max-inline-size: var(--bey-isl-max);
+    padding: var(--padding-sm) var(--padding-xl) var(--padding-md);
+    transition: opacity var(--duration-fast) ease-out;
+}
+
+.beyIsland[data-placement="float"] .beyIsland-content {
+    padding-block: var(--padding-sm);
+}
+
+.beyIsland[data-expanded] .beyIsland-content {
+    min-inline-size: var(--bey-isl-card);
+}
+
+.beyIsland-head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    align-items: center;
+    gap: var(--gap-2xs);
+}
+
+/* The card the trigger opens, under the head. */
+.beyIsland-card {
+    display: grid;
+    align-self: stretch;
+    gap: var(--gap-sm);
+    padding-block-start: var(--padding-sm);
+    text-align: start;
+    outline: none;
+}
+
+.beyIsland[data-open="false"] .beyIsland-content {
+    opacity: 0;
+}
+
+/* Compact: only the glyph shows, the body springs to its size, and the text stays for screen readers. */
+.beyIsland[data-compact] .beyIsland-content {
+    padding: var(--padding-sm) var(--padding-md);
+}
+
+/* Hanging from the edge, the glyph sits a little above the middle so it reads centred in the visible bump. */
+.beyIsland[data-compact][data-placement="edge"] .beyIsland-content {
+    padding-block: max(0px, calc(var(--padding-sm) - var(--bey-isl-lift))) calc(var(--padding-sm) + var(--bey-isl-lift));
+}
+
+.beyIsland[data-compact] .beyIsland-head > :not(.beyIsland-main),
+.beyIsland[data-compact] .beyIsland-main > :not(.beyIsland-trigger),
+.beyIsland[data-compact] .beyIsland-trigger > :not(.beyIsland-slot) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.beyIsland-detail {
+    display: flex;
+    gap: var(--gap-md);
+    max-inline-size: 100%;
+    font-size: var(--text-control);
+    color: var(--color-on-island-secondary);
+}
+
+.beyIsland-main {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    max-inline-size: 100%;
+    font-weight: 500;
+}
+
+.beyIsland-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    min-inline-size: 0;
+}
+
+button.beyIsland-trigger {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+/* The whole head is the trigger's hit area; the action and close button sit above it. */
+button.beyIsland-trigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+button.beyIsland-trigger:focus-visible {
+    outline: none;
+}
+
+.beyIsland-swap {
+    position: relative;
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+}
+
+.beyIsland-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beyIsland-meta,
+.beyIsland-elapsed,
+.beyIsland-eta {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.beyIsland-elapsed {
+    font-weight: 400;
+    color: var(--color-on-island-secondary);
+}
+
+/* The glyph's place: the pixel glyph or an app's icon. */
+.beyIsland-slot {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-inline-size: 1.2em;
+    min-block-size: 1.2em;
+}
+
+/* One action at the end of the main line, a lighter pill on the island. */
+.beyIsland-action {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    margin-inline-start: var(--gap-xs);
+    padding: var(--padding-2xs) var(--padding-md);
+    font: inherit;
+    font-size: var(--text-control);
+    color: var(--color-on-island);
+    background: var(--color-island-raised);
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .beyIsland-action:hover {
+        background: var(--color-island-raised-hover);
+    }
+}
+
+.beyIsland-action:focus-visible,
+.beyIsland-dismiss:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+/* Close: a round button after the action, quieter until pointed at. */
+.beyIsland-dismiss {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: 1.6em;
+    block-size: 1.6em;
+    margin-inline-start: var(--gap-xs);
+    margin-inline-end: calc(var(--gap-xs) * -1);
+    padding: 0;
+    font: inherit;
+    color: var(--color-on-island-secondary);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) ease-out,
+        color var(--duration-fast) ease-out;
+}
+
+.beyIsland-dismiss svg {
+    inline-size: 1em;
+    block-size: 1em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .beyIsland-dismiss:hover {
+        color: var(--color-on-island);
+        background: var(--color-island-raised);
+    }
+}
+
+@media (pointer: coarse) {
+    .beyIsland-action {
+        min-block-size: 44px;
+    }
+
+    .beyIsland-dismiss {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+    }
+
+    .beyIsland-head:has(button.beyIsland-trigger) {
+        justify-content: center;
+        min-block-size: 44px;
+    }
+}
+
+/* Progress and the time left: a row under the text. */
+.beyIsland-bar {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    gap: var(--gap-sm);
+    margin-block-start: var(--gap-xs);
+}
+
+.beyIsland-eta {
+    margin-inline-start: auto;
+    font-size: var(--text-control);
+    color: var(--color-on-island-secondary);
+}
+
+/* The track: a row of soft pixel cells, the glyph's own language. The fill springs underneath and the cells
+   cut it, so the leading cell lights up gradually and glows hottest. */
+.beyIsland-progress {
+    --bey-isl-cell: 0.3em;
+    display: block;
+    flex: 1;
+    min-inline-size: 0;
+    block-size: var(--bey-isl-cell);
+    filter: drop-shadow(0 0 0.2em color-mix(in oklab, var(--color-island-ink) 45%, transparent));
+}
+
+.beyIsland-track {
+    display: block;
+    block-size: 100%;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--color-on-island) 12%, var(--color-island));
+    /* Rounded cells with a gap, spaced so no cell is cut at the end. */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 10' preserveAspectRatio='none'%3E%3Crect width='10' height='10' rx='3'/%3E%3C/svg%3E")
+        0 0 / calc(var(--bey-isl-cell) * 1.3) var(--bey-isl-cell) space no-repeat;
+}
+
+.beyIsland-fill {
+    display: block;
+    block-size: 100%;
+    background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--color-island-ink) 55%, var(--color-island)),
+        var(--color-island-ink) 80%,
+        color-mix(in oklab, var(--color-island-ink), var(--color-on-island) 40%)
+    );
+    transform-origin: left;
+}
+
+.beyIsland-fill:dir(rtl) {
+    background: linear-gradient(
+        to left,
+        color-mix(in oklab, var(--color-island-ink) 55%, var(--color-island)),
+        var(--color-island-ink) 80%,
+        color-mix(in oklab, var(--color-island-ink), var(--color-on-island) 40%)
+    );
+    transform-origin: right;
+}
+
+@media (forced-colors: active) {
+    .beyIsland-body {
+        outline: 1px solid CanvasText;
+    }
+
+    .beyIsland-dismiss:hover {
+        color: Highlight;
+    }
+
+    .beyIsland[data-placement="edge"]::before,
+    .beyIsland[data-placement="edge"]::after,
+    .beyIsland[data-placement="edge"] .beyIsland-bubble::before,
+    .beyIsland[data-placement="edge"] .beyIsland-bubble::after {
+        display: none;
+    }
+
+    .beyIsland-action,
+    .beyIsland-progress {
+        outline: 1px solid CanvasText;
+    }
+
+    /* Plain cells in system colours: forced colours strip the gradient. */
+    .beyIsland-track {
+        background: Canvas !important;
+    }
+
+    .beyIsland-fill {
+        forced-color-adjust: none;
+        background: CanvasText !important;
+    }
+
+    /* The rings are a box-shadow, which forced colours strip. */
+    .beyIsland[data-attention] .beyIsland-body,
+    .beyIsland:has(.beyIsland-trigger:focus-visible, .beyIsland-head:focus-visible) .beyIsland-body,
+    .beyIsland-bubble[data-attention] {
+        outline: var(--focus-ring-width) solid Highlight;
+        outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    .beyIsland-bubble {
+        outline: 1px solid CanvasText;
+    }
+}
+
+/* The aside rides the pill's edge as it springs, clear of the shoulder on the edge. */
+.beyIsland-aside {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    display: flex;
+    align-items: center;
+    padding-inline-start: var(--gap-sm);
+}
+
+/* Room for both shoulders, the pill's and the bubble's, with a sliver of edge between them. */
+.beyIsland[data-placement="edge"] .beyIsland-aside {
+    align-items: flex-start;
+    padding-inline-start: calc(var(--bey-isl-shoulder) * var(--bey-isl-spread) * 2 + var(--gap-xs));
+}
+
+/* A waiting task: a small pill with its own glyph, its time and how many more wait. */
+.beyIsland-bubble {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--gap-sm);
+    box-sizing: border-box;
+    padding: var(--padding-sm) var(--padding-md);
+    font: inherit;
+    font-size: var(--text-control);
+    font-weight: 500;
+    color: var(--color-on-island);
+    white-space: nowrap;
+    background: var(--color-island);
+    border: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 var(--focus-ring-width) transparent;
+    cursor: pointer;
+    transform-origin: left center;
+    transition: box-shadow var(--duration-default) ease-out;
+}
+
+.beyIsland-bubble:dir(rtl) {
+    transform-origin: right center;
+}
+
+/* On the edge it matches the pill's own rhythm: a little more room below than above. */
+.beyIsland[data-placement="edge"] .beyIsland-bubble {
+    position: relative;
+    padding-block: var(--padding-sm) var(--padding-md);
+    border-radius: 0 0 var(--bey-isl-radius) var(--bey-isl-radius);
+    transform-origin: top center;
+}
+
+.beyIsland-bubble[data-attention] {
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-island-warning);
+}
+
+.beyIsland-bubble:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: 2px;
+}
+
+.beyIsland-more {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-on-island-secondary);
+}
+
+.beyIsland-bubble .beyIsland-elapsed,
+.beyIsland-more {
+    transition: color var(--duration-fast) ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .beyIsland-bubble:hover .beyIsland-elapsed,
+    .beyIsland-bubble:hover .beyIsland-more {
+        color: var(--color-on-island);
+    }
+}
+
+@media (pointer: coarse) {
+    .beyIsland-bubble {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+    }
+}
+
+/* Reduce motion: text changes and size land at once; only opacity and the ring's colour fade. */
+html[data-reduce-motion] .beyIsland-content {
+    transition: opacity var(--duration-reduced);
+}
+
+html[data-reduce-motion] .beyIsland-body,
+html[data-reduce-motion] .beyIsland-bubble {
+    transition: box-shadow var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyIsland-content {
+        transition: opacity var(--duration-reduced);
+    }
+
+    html:not([data-full-motion]) .beyIsland-body,
+    html:not([data-full-motion]) .beyIsland-bubble {
+        transition: box-shadow var(--duration-reduced);
+    }
+}
+
+/* The toast and task hosts: a layer along the top of the window that only the island takes the pointer in. */
+.beyIslandToasts,
+.beyIslandHost {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--z-overlay);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.beyIslandToasts[data-placement="float"],
+.beyIslandHost[data-placement="float"] {
+    padding-block-start: var(--padding-md);
+}
+
+.beyIslandToasts > .beyIsland,
+.beyIslandHost > .beyIsland {
+    pointer-events: auto;
+}

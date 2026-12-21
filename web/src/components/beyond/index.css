@@ -1,0 +1,871 @@
+@property --color-background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #080808;
+}
+@property --color-ui {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(17, 17, 17, 0.8);
+}
+@property --color-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(204, 26, 236, 0.304);
+}
+@property --color-accent-solid {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(204, 26, 236);
+}
+@property --color-accent-secondary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(43, 127, 214);
+}
+@property --color-foreground {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f8fafc;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Colors */
+  --color-muted: #494b50;
+  --color-border: #1f2937;
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
+  /* A fill the foreground can sit on at 4.5:1. --color-danger is for ink and rings. */
+  --color-danger-solid: #c62828;
+  --color-warning: #f97316;
+  /* Second severity step below warning: "this costs something, but far less".
+     Yellow rather than a lighter orange so the two are told apart at glyph size. */
+  --color-caution: #eab308;
+  --color-accent: rgba(204, 26, 236, 0.304);
+  --color-accent-solid: rgb(204, 26, 236);
+  --color-accent-secondary: rgb(43, 127, 214);
+  /* Solid, so the ring meets 3:1 against the page (WCAG 2.4.11). */
+  --color-focus-ring: var(--color-accent-solid);
+  /* Accent fill for small text such as badges, dark enough for white at 4.5:1. */
+  --color-accent-strong: color-mix(in srgb, var(--color-accent-solid) 80%, black);
+  --color-on-accent: white;
+  /* The accent tint one step deeper, for hover on a tinted fill. */
+  --color-accent-hover: color-mix(in srgb, var(--color-accent-solid) 45%, transparent);
+  /* Hold to confirm sweeps. Translucent so the label stays 4.5:1 over them. */
+  --color-hold-fill: color-mix(in srgb, var(--color-accent-solid) 80%, transparent);
+  --color-hold-fill-danger: color-mix(in srgb, var(--color-danger) 80%, transparent);
+  /* Secondary ink: quieter than the foreground, still 4.5:1 on the page. */
+  --color-fg-secondary: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  /* An unfilled track: 3:1 on the page, and the foreground fill still 3:1 on it. */
+  --color-track: color-mix(in srgb, var(--color-foreground) 40%, transparent);
+  /* Categorical chart colours, used in this order. Each is 3:1 on the page, and the
+     order keeps neighbours (last and first too) apart for colour-blind readers. */
+  --color-chart-1: var(--color-accent-solid);
+  --color-chart-2: #00a888;
+  --color-chart-3: #2b7fd6;
+  --color-chart-4: #d28e05;
+  --color-chart-5: #e24d8b;
+  --color-chart-6: #0aac23;
+  /* Code block. An opaque ground, so every syntax colour keeps 4.5:1 on any surface. */
+  --code-bg: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+  --code-mark: color-mix(in srgb, var(--color-accent-solid) 16%, var(--code-bg));
+  --code-hover: color-mix(in srgb, var(--color-foreground) 5%, var(--code-bg));
+  /* One lightness and chroma band, the hue alone tells the kinds apart. */
+  --code-plain: #dfe3ec;
+  --code-comment: #8d93a6;
+  --code-keyword: #d4a5ff;
+  --code-string: #a8dca0;
+  --code-number: #f5b48c;
+  --code-tag: #ff9ab8;
+  --code-attr: #ecd08e;
+  --code-function: #8fc8ff;
+  /* Diff rows and the changed words in them, on the code ground. */
+  --diff-add-bg: color-mix(in srgb, var(--color-success) 10%, var(--code-bg));
+  --diff-del-bg: color-mix(in srgb, var(--color-danger) 10%, var(--code-bg));
+  --diff-add-word: color-mix(in srgb, var(--color-success) 18%, var(--code-bg));
+  --diff-del-word: color-mix(in srgb, var(--color-danger) 18%, var(--code-bg));
+  --diff-add-ink: var(--color-success);
+  --diff-del-ink: var(--color-danger);
+  --diff-fold-bg: color-mix(in srgb, var(--color-foreground) 4%, var(--code-bg));
+
+  --color-background: #080808;
+  --color-ui: rgba(17, 17, 17, 0.8);
+
+  --color-foreground: #f8fafc;
+  --color-pure-white: white;
+  --color-black: #0f172a;
+  --color-pure-black: black;
+
+  --color-white-warm: #fafafa;
+  --color-black-warm: #111827;
+
+  --color-neutral-50:  #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e5e7eb;
+  --color-neutral-300: #d1d5db;
+  --color-neutral-400: #9ca3af;
+  --color-neutral-500: #6b7280;
+  --color-neutral-600: #4b5563;
+  --color-neutral-700: #374151;
+  --color-neutral-800: #1f2937;
+  --color-neutral-900: #0f172a;
+
+  /* Scrims: always dark, dimming must dim in every theme. Text on top of one
+     uses --color-on-scrim, not --color-foreground (that flips and would vanish). */
+  --color-scrim-weak: rgba(0, 0, 0, 0.25);
+  --color-scrim-media: rgba(0, 0, 0, 0.4);
+  --color-scrim: rgba(0, 0, 0, 0.5);
+  --color-scrim-strong: rgba(0, 0, 0, 0.75);
+  --color-on-scrim: #f8fafc;
+
+  /* The activity island: a dark pill in every theme, the dark ground's colour, with its own inks. */
+  --color-island: #080808;
+  --color-on-island: #f5f6f8;
+  --color-on-island-secondary: color-mix(in srgb, var(--color-on-island) 58%, var(--color-island));
+  --color-island-ink: color-mix(in srgb, var(--color-accent-secondary) 78%, #ffffff);
+  --color-island-success: color-mix(in srgb, var(--color-success) 80%, #ffffff);
+  --color-island-danger: color-mix(in srgb, var(--color-danger) 72%, #ffffff);
+  --color-island-warning: color-mix(in srgb, var(--color-warning) 80%, #ffffff);
+  --color-island-raised: color-mix(in srgb, var(--color-on-island) 16%, var(--color-island));
+  --color-island-raised-hover: color-mix(in srgb, var(--color-on-island) 24%, var(--color-island));
+
+  /* QR codes: dark modules on a light ground in every theme, which is what a camera reads. */
+  --color-qr-dark: var(--color-black-warm);
+  --color-qr-light: var(--color-white-warm);
+
+  /* Subtle fills and hairlines. Mixed over --color-foreground so they flip with the theme. */
+  --fill-subtle: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  --fill-subtle-hover: color-mix(in srgb, var(--color-foreground) 9%, transparent);
+  --fill-strong: color-mix(in srgb, var(--color-foreground) 17%, transparent);
+  --color-border-subtle: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  --color-border-subtle-hover: color-mix(in srgb, var(--color-foreground) 15%, transparent);
+  --color-divider: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+  /* Accent as small text (a pressed ghost label): 4.5:1 on the page, a card and a hovered fill. */
+  --color-accent-text: color-mix(in srgb, var(--color-accent-solid) 80%, var(--color-foreground));
+  /* The keyboard focus ring on controls. The focus indicators setting draws a bolder one. */
+  --focus-ring-width: 2px;
+  /* The success or error ring a control draws from --bey-status. */
+  --status-ring-width: 2px;
+
+  /* Radius */
+  --radius-2xs: 2px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-circle: 50%;
+  /* stadium shapes (toggle/slider tracks, badges), not circles */
+  --radius-pill: 999px;
+
+  /* Elevation / shadow */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-sm:
+          0 1px 3px rgba(16, 24, 40, 0.06),
+          0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md:
+          0 4px 8px rgba(16, 24, 40, 0.08),
+          0 2px 4px rgba(16, 24, 40, 0.06);
+  --shadow-lg:
+          0 12px 20px rgba(16, 24, 40, 0.12),
+          0 6px 8px rgba(16, 24, 40, 0.08);
+
+  /* Transitions */
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Gentle overshoot. */
+  --ease-bounce-soft: cubic-bezier(0.34, 1.15, 0.64, 1);
+  /* Strong deceleration, for reveals. */
+  --ease-out-strong: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Animation speed multiplier, set at runtime by the animation-speed setting. 2 is twice as fast. */
+  --animation-speed: 1;
+  --duration-default: calc(200ms / var(--animation-speed));
+  --duration-instant: calc(50ms / var(--animation-speed));
+  --duration-fast: calc(150ms / var(--animation-speed));
+  --duration-medium: calc(300ms / var(--animation-speed));
+  --duration-slow: calc(450ms / var(--animation-speed));
+  --duration-very-slow: calc(500ms / var(--animation-speed));
+  /* Reduce motion: the short fade opacity and colour keep while transforms go instant. Not scaled. */
+  --duration-reduced: 120ms;
+  /* How far a scroll reveal travels in. */
+  --reveal-distance: 1.5rem;
+
+  /* Hovers */
+  --hover-scale-default: 1.03;
+  --hover-scale-xs: 1.01;
+  --hover-scale-sm: 1.02;
+  --hover-scale-md: 1.04;
+  --hover-scale-lg: 1.08;
+  --hover-scale-xl: 1.16;
+
+  /* Spacing density multiplier, set at runtime by the density setting. */
+  --ui-density: 1;
+
+  /* Padding, scaled by --ui-density */
+  --padding-default: calc(12px * var(--ui-density));
+  --padding-2xs: calc(2px * var(--ui-density));
+  --padding-xs: calc(5px * var(--ui-density));
+  --padding-sm: calc(8px * var(--ui-density));
+  --padding-md: calc(12px * var(--ui-density));
+  --padding-lg: calc(16px * var(--ui-density));
+  --padding-xl: calc(24px * var(--ui-density));
+
+  /* Gap, scaled by --ui-density */
+  --gap-default: calc(16px * var(--ui-density));
+  --gap-2xs: calc(2px * var(--ui-density));
+  --gap-xs: calc(4px * var(--ui-density));
+  --gap-sm: calc(8px * var(--ui-density));
+  --gap-md: calc(12px * var(--ui-density));
+  --gap-lg: calc(16px * var(--ui-density));
+  --gap-xl: calc(24px * var(--ui-density));
+
+  /* Icons */
+  --icon-brightness: brightness(100);
+  /* Fill colour for icons the brightness filter can't reach: mask glyphs and
+     inline SVG (currentColor) icons. Defaults to the foreground so it flips with
+     the theme. A theme with dark icons overrides it alongside --icon-brightness. */
+  --color-icon: var(--color-foreground);
+
+  /* Surface blur amount, set at runtime by the blur setting. */
+  --surface-blur: 20px;
+
+  /* Shared floating-panel surface (dropdown, sheet, command palette), one recipe
+     so the same content looks identical in any container. Applied as
+     backdrop-filter on top of .ui-content-container. This is a filter value, not a
+     colour: the panel's colours are the --surface-* tokens below. */
+  --panel-filter: blur(80px) saturate(140%) brightness(90%);
+
+  /* Bar chrome content scrolls under (tab bar, sticky bar): the page colour, thin
+     enough for the blur beneath to show. At 72% secondary text keeps 4.5:1 even
+     over a white backdrop. */
+  --surface-chrome: color-mix(in srgb, var(--color-background) 72%, transparent);
+
+  /* The .ui-content-container surface. Tokens, not literals, so a theme can restyle
+     the one sanctioned surface by overriding :root and nothing else. */
+  --surface-bg: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+  --surface-border: rgba(255,255,255,0.05);
+  /* A token, not a literal on the surface: high contrast thickens the hairline. */
+  --surface-border-width: 1px;
+
+  /* What the surface actually paints. A theme or reduce-transparency restates
+     the value instead of the property, so the cascade reads the same either way,
+     and the !important accessibility resets still win. */
+  --surface-paint: var(--surface-bg);
+  --surface-filter: blur(var(--surface-blur)) saturate(120%);
+
+  /* Fonts */
+  --font-sans: "Outfit";
+  --font-mono: "Inconsolata";
+
+  /* Text size multiplier, set at runtime by the text size setting. Scales the root font, so every rem follows. */
+  --text-scale: 1;
+
+  /* Text steps for controls/inputs (the near-14px cluster) */
+  --text-control: 0.875rem;
+  --text-input: 0.95rem;
+  --text-base: 1rem;
+
+  /* z-index. Modal, tooltip and overlay sit far above page content, so dialogs,
+     menus and toasts stay visible over any full-screen view an app adds. */
+  --z-background: 0;
+  --z-card: 10;
+  --z-dropdown: 20;
+  --z-modal: 9200;
+  --z-tooltip: 9300;
+  --z-overlay: 9500;
+
+  /* Safe-area insets (notch / home-indicator), consume these, not raw env() */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* The narrowest an auto grid column gets by default. In rem, so it grows with the text size. */
+  --auto-grid-min: 15rem;
+  /* The default row floor of a bento tile. In rem, so it grows with the text size. */
+  --bento-grid-row: 9rem;
+
+  transition:
+    --color-background       var(--duration-fast),
+    --color-ui               var(--duration-fast),
+    --color-accent           var(--duration-fast),
+    --color-accent-solid     var(--duration-fast),
+    --color-accent-secondary var(--duration-fast),
+    --color-foreground       var(--duration-fast);
+}
+
+/* Light theme: put class="light" on <html>. The :root colours check-contrast reads
+   that only suit a dark ground are restated here. An accent set at runtime needs
+   5.5:1 to 7:1 on the background to pass its pairs in any hue. */
+html.light {
+  color-scheme: light;
+  --color-background: #eceef2;
+  --color-ui: rgba(255, 255, 255, 0.78);
+  --color-foreground: #101623;
+  --icon-brightness: brightness(0);
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+  /* The foreground is dark here, so the danger fill goes light. */
+  --color-danger-solid: #f4a7a1;
+  --color-warning: #c2410c;
+  --color-caution: #a16207;
+  --color-accent: rgba(163, 21, 189, 0.304);
+  --color-accent-solid: #a315bd;
+  --color-accent-secondary: #1f62ad;
+  --color-hold-fill: color-mix(in srgb, var(--color-accent-solid) 35%, transparent);
+  --color-hold-fill-danger: color-mix(in srgb, var(--color-danger) 35%, transparent);
+  --color-track: color-mix(in srgb, var(--color-foreground) 50%, transparent);
+  --color-chart-2: #00806a;
+  --color-chart-3: #1f66b8;
+  --color-chart-4: #946200;
+  --color-chart-5: #c2346f;
+  --color-chart-6: #0a7d1c;
+  /* Lifted toward white rather than dimmed toward the foreground, so the colours keep their contrast. */
+  --code-bg: color-mix(in srgb, var(--color-pure-white) 60%, var(--color-background));
+  --code-mark: color-mix(in srgb, var(--color-accent-solid) 10%, var(--code-bg));
+  --code-plain: #1b2130;
+  --code-comment: #5f6576;
+  --code-keyword: #8030c0;
+  --code-string: #276b2c;
+  --code-number: #a04600;
+  --code-tag: #b5245c;
+  --code-attr: #7a5900;
+  --code-function: #1c5fb5;
+  /* Diff in the light theme: lighter tints, so the dark syntax colours keep 4.5:1. */
+  --diff-add-bg: color-mix(in srgb, var(--color-success) 5%, var(--code-bg));
+  --diff-del-bg: color-mix(in srgb, var(--color-danger) 5%, var(--code-bg));
+  --diff-add-word: color-mix(in srgb, var(--color-success) 11%, var(--code-bg));
+  --diff-del-word: color-mix(in srgb, var(--color-danger) 11%, var(--code-bg));
+  --diff-add-ink: #166534;
+}
+
+
+
+/* Element rules sit in a layer, so any unlayered app style wins over them.
+   Never put !important in it: a layer inverts that order. */
+@layer beyond-base {
+/* A percentage, so the user's browser font size still counts. */
+html {
+  font-size: calc(100% * var(--text-scale));
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  background-color: var(--color-background);
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+}
+
+/* Accessibility: "always show focus indicators" setting. Overrides the
+   per-component :focus-visible rings with a bold one, and on :focus too, so it
+   stays visible regardless of input method. */
+html[data-focus-indicators] *:focus {
+  outline: 3px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 6px var(--color-accent) !important;
+}
+
+.img-contain, .img-cover {
+  width: 100%;
+  height: 100%;
+}
+.img-contain { object-fit: contain; }
+.img-cover { object-fit: cover; }
+
+.divider {
+  width: 100%;
+  height: var(--gap-default);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  &::after {
+    content: '';
+    position: relative;
+    background-color: var(--color-foreground);
+    width: 100%;
+    height: 1px;
+    opacity: .2;
+  }
+}
+
+.divider-vertical {
+  width: 1px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--color-foreground);
+  opacity: .2;
+}
+
+/* Opacity */
+.op-0   { opacity: 0; }
+.op-10 { opacity: 0.1; }
+.op-20 { opacity: 0.2; }
+.op-30 { opacity: 0.3; }
+.op-40 { opacity: 0.4; }
+.op-50 { opacity: 0.5; }
+.op-60 { opacity: 0.6; }
+.op-70 { opacity: 0.7; }
+.op-80 { opacity: 0.8; }
+.op-90 { opacity: 0.9; }
+.op-100 { opacity: 1; }
+
+.deactive {
+  cursor: not-allowed !important;
+  filter: grayscale(100%) !important;
+  opacity: .5 !important;
+}
+
+/* Inside a dimmed group (a disabled Fieldset) a disabled control dims once, not twice. */
+.deactive .deactive,
+html[data-high-contrast] .deactive .deactive {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.icon-img {
+  filter: var(--icon-brightness);
+}
+
+/* The coloured form of .icon-img: the bundled glyph is white, so a colour is
+   painted behind it through the same file as a mask (icon/Icon). */
+.icon-mask {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  mask-image: var(--icon-mask);
+  -webkit-mask-image: var(--icon-mask);
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+
+/* A dragged item is hovering this drop target. Dashed reads as "drop here",
+   where a solid accent border means "selected". Set the element's own
+   border-radius alongside it. */
+.drop-target-over {
+  background-color: var(--color-accent);
+  outline: 2px dashed var(--color-accent-solid);
+  outline-offset: -2px;
+}
+
+/* The drop was taken. The dashed outline goes solid for a moment, then the
+   highlight releases, so the target visibly accepts the item rather than the
+   hover state just switching off. A fade, not movement, so it also runs under
+   reduce-motion, and its animationend is what clears the class. */
+.drop-target-accepted {
+  outline: 2px solid var(--color-accent-solid);
+  outline-offset: -2px;
+  animation: drop-target-accepted var(--duration-medium) var(--ease-out) forwards;
+}
+
+@keyframes drop-target-accepted {
+  from {
+    background-color: var(--color-accent);
+  }
+  to {
+    background-color: transparent;
+    outline-color: transparent;
+  }
+}
+
+/* The one sanctioned surface. Everything it paints is a token, so a theme
+   restyles every panel from :root, and reduce transparency, high contrast and
+   forced colours reach it through those tokens. */
+.ui-content-container {
+  background: var(--surface-paint);
+  border: var(--surface-border-width) solid var(--surface-border);
+  backdrop-filter: var(--surface-filter);
+  padding: var(--padding-default);
+  box-sizing: border-box;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.ui-background {
+  border: 1px solid color-mix(in srgb, var(--color-accent-solid) 8%, transparent);
+  backdrop-filter: blur(var(--surface-blur));
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--color-accent-solid) 6%, transparent),
+    color-mix(in srgb, var(--color-accent-secondary) 3%, transparent));
+}
+
+/* Reduce transparency: solid, unblurred surfaces for readability and GPU
+   savings. !important to beat a theme's surface overrides, same approach as the
+   focus-indicators rule above. */
+html[data-reduce-transparency] .ui-content-container {
+  --surface-paint: var(--color-ui) !important;
+  --surface-filter: none !important;
+}
+
+html[data-reduce-transparency] .ui-background {
+  background: var(--color-ui) !important;
+  backdrop-filter: none !important;
+}
+
+/* Accessibility: "high contrast" setting. Hierarchy here is mostly opacity over
+   translucent surfaces, so the secondary tier thins out for low-vision users.
+   Token overrides plus an opacity floor, never a branch in a component. Turn on
+   data-reduce-transparency alongside it for solid surfaces.
+
+   !important because html[data-high-contrast] ties on specificity with a theme's
+   html.<theme>, and a theme stylesheet loaded later would silently win. It also
+   puts these above a custom theme's inline :root properties, which is the
+   intended order: an accessibility override outranks a cosmetic theme.
+
+   The foreground (--color-foreground) is deliberately not overridden: a light theme
+   with a dark foreground would get white text on a light surface. Mixing off the
+   theme's own --color-foreground keeps these lines correct in every theme. */
+html[data-high-contrast] {
+  --surface-border: color-mix(in srgb, var(--color-foreground) 45%, transparent) !important;
+  --color-border: color-mix(in srgb, var(--color-foreground) 45%, transparent) !important;
+  --color-divider: color-mix(in srgb, var(--color-foreground) 45%, transparent) !important;
+  --color-muted: color-mix(in srgb, var(--color-foreground) 55%, transparent) !important;
+  /* The 1px hairline is invisible once the blur behind it is gone. */
+  --surface-border-width: 2px !important;
+}
+
+/* Opacity floor. op-0/10/20 are excluded: at that depth they hide an element
+   rather than de-emphasize it, so flooring them would reveal things meant to be
+   out of view. */
+html[data-high-contrast] .op-30,
+html[data-high-contrast] .op-40,
+html[data-high-contrast] .op-50,
+html[data-high-contrast] .op-60,
+html[data-high-contrast] .op-70 {
+  opacity: 0.85 !important;
+}
+
+html[data-high-contrast] .op-80,
+html[data-high-contrast] .op-90 {
+  opacity: 1 !important;
+}
+
+/* Still reads as disabled, but legibly so. !important because .deactive's own
+   opacity carries one, which no amount of specificity beats. */
+html[data-high-contrast] .deactive {
+  opacity: 0.65 !important;
+}
+
+/* Accessibility: "text spacing" setting, the WCAG 1.4.12 values as a reading aid.
+   !important for the same reason as high contrast. Preformatted text, svg and
+   anything marked .no-text-spacing (monospace art, terminal grids) keep their own
+   spacing, since extra space breaks their columns and fixed viewBoxes. */
+html[data-text-spacing] *:not(pre, pre *, svg, svg *, .no-text-spacing, .no-text-spacing *) {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+/* Weightless, so their own values win; this only stops the spaced parent leaking in. */
+@layer beyond-base {
+:where(html[data-text-spacing] :is(pre, svg, .no-text-spacing)) {
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+}
+
+html[data-text-spacing] p:not(:last-child, .no-text-spacing, .no-text-spacing *) {
+  margin-block-end: 2em !important;
+}
+
+.fade-in { animation: fadeIn var(--duration-medium) var(--ease-default) forwards; }
+.fade-out { animation: fadeOut var(--duration-medium) var(--ease-default) forwards; }
+@keyframes fadeIn { 0% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes fadeOut { 0% { opacity: 1 } 100% { opacity: 0 } }
+
+/* A repeating wave (2-width tile, crest at its centre, so the block is always
+   covered and a crest passes twice per cycle), slid by transform on a pseudo
+   rather than an animated background-position, which would repaint every
+   skeleton every frame. The layer is 3 tiles wide and travels 2 per cycle. */
+@keyframes shimmer {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(-200% / 3)); }
+}
+.skeleton-pulse {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+}
+
+.skeleton-pulse::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 600%;
+  /* Mixed over the foreground so the shimmer flips with the theme. */
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-foreground) 4%, transparent) 0%,
+    color-mix(in srgb, var(--color-foreground) 10%, transparent) 50%,
+    color-mix(in srgb, var(--color-foreground) 4%, transparent) 100%
+  );
+  /* Percentage resolves against the pseudo, so this is one 2-width tile. */
+  background-size: calc(100% / 3) 100%;
+  /* 1.6s at normal speed, scaling with the animation-speed setting. */
+  animation: shimmer calc(var(--duration-very-slow) * 3.2) ease-in-out infinite;
+}
+
+/* The skeleton block itself already says "loading", so the shimmer is decoration. */
+html[data-reduce-motion] .skeleton-pulse::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-full-motion]) .skeleton-pulse::after {
+    animation: none;
+  }
+}
+
+.round-xs { border-radius: var(--radius-xs); }
+.round-sm { border-radius: var(--radius-sm); }
+.round-md { border-radius: var(--radius-md); }
+.round-lg { border-radius: var(--radius-lg); }
+.round-xl { border-radius: var(--radius-xl); }
+.round-circle { border-radius: var(--radius-circle); }
+
+.border-muted { border-color: var(--color-muted); }
+.border-white { border-color: var(--color-foreground); }
+.border-accent { border-color: var(--color-accent); }
+
+.flex { display: flex; }
+.grid { display: grid; }
+.flex-col { flex-direction: column; }
+.flex-row { flex-direction: row; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-center {
+  justify-content: center;
+  align-items: center;
+}
+
+.gap-2xs {gap: var(--gap-2xs); }
+.gap-xs {gap: var(--gap-xs); }
+.gap-sm {gap: var(--gap-sm); }
+.gap-md {gap: var(--gap-md); }
+.gap-lg {gap: var(--gap-lg); }
+.gap-xl {gap: var(--gap-xl); }
+
+.absolute { position: absolute; }
+.relative { position: relative; }
+
+/* OverlayFrame. Layout containment makes it the box fixed children place in, paint clips them to it. */
+.beyOverlayFrame {
+  position: relative;
+  contain: layout paint;
+}
+.fixed { position: fixed; }
+.top-0 { top: 0; }
+.left-0 { left: 0; }
+
+.cursor-pointer { cursor: pointer; }
+.cursor-not-allowed { cursor: not-allowed; }
+
+.hidden { display: none; }
+.visible { display: block; }
+
+/*----------*/
+/*   Fonts  */
+/*----------*/
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  /* Self-hosted variable font (weight axis 100-900), see public/fonts/OFL.txt for its license. */
+  src: url(/fonts/outfit-variable.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.outfit {
+  font-family: var(--font-sans), sans-serif;
+  color: var(--color-foreground);
+}
+
+/* Inconsolata is not bundled. The fallback is the system monospace, which also
+   keeps code readable offline. */
+.inconsolata {
+  font-family: var(--font-mono), monospace;
+  color: var(--color-foreground);
+}
+
+.font-bold { font-weight: bold; }
+.font-semibold { font-weight: 550 }
+.font-normal { font-weight: normal; }
+.font-thin { font-weight: 100; }
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+.no-select { user-select: none; -ms-user-select: none; -moz-user-select: none; }
+
+/* Token, not literal white: it beats .outfit in the cascade, so a raw white
+   would keep link-buttons white on a light theme's light surfaces. */
+.no-decoration { color: var(--color-foreground); text-decoration: none; }
+
+/* Off-screen but still read by screen readers (live regions, hidden labels). */
+.sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.line-height-0-5 { line-height: .5; }
+.line-height-0-8 { line-height: .8; }
+.line-height-1 { line-height: 1; }
+.line-height-1-2 { line-height: 1.2; }
+
+/* typographic scale */
+.heading { font-size: 2rem; }
+.lead { font-size: 1rem; }
+.small { font-size: .8rem; }
+
+.size-0-5 { font-size: 0.5rem; }
+.size-0-8 { font-size: 0.8rem; }
+.size-1 { font-size: 1rem; }
+.size-1-2 { font-size: 1.2rem; }
+.size-1-5 { font-size: 1.5rem; }
+.size-2 { font-size: 2rem; }
+.size-3 { font-size: 3rem; }
+.size-4 { font-size: 4rem; }
+.size-5 { font-size: 5rem; }
+.size-6 { font-size: 6rem; }
+.size-7 { font-size: 7rem; }
+.size-8 { font-size: 8rem; }
+.size-9 { font-size: 9rem; }
+.size-10 { font-size: 10rem; }
+
+.caption-small,
+.caption,
+.caption-large { letter-spacing: 0.03em; }
+
+.body-size,
+.body-size-xl { letter-spacing: 0.03em; }
+
+.caption-small { font-size: 0.7rem; }
+.caption { font-size: 0.85rem; }
+.caption-large { font-size: 0.89rem; }
+
+.body-size { font-size: .9rem; }
+
+.body-size-xl { font-size: 1.06rem; }
+
+@layer beyond-base {
+h5,
+h6 {  letter-spacing: 0.03em; }
+
+h3,
+h4 { line-height: 1.52; letter-spacing: 0.025em; }
+
+h1,
+h2 { line-height: 1.47; letter-spacing: 0.02em; }
+
+h6 { font-size: 1.12rem; }
+h5 { font-size: 1.18rem; }
+h4 { font-size: 1.25rem; }
+h3 { font-size: 1.4rem; }
+h2 { font-size: 1.56rem; }
+h1 { font-size: 1.95rem; }
+}
+
+/* text transforms & spacing */
+.uppercase { text-transform: uppercase; letter-spacing: .08em; }
+.lowercase { text-transform: lowercase; }
+.capitalize { text-transform: capitalize; }
+
+.letter-tight { letter-spacing: -0.02em; }
+.letter-wide { letter-spacing: .06em; }
+
+/* overflow / wrapping */
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.no-wrap { white-space: nowrap; }
+.break-words { word-wrap: break-word; word-break: break-word; hyphens: auto; }
+
+/*-------------*/
+/*   z-index  */
+/*-----------*/
+.z-background { z-index: var(--z-background); }
+.z-card       { z-index: var(--z-card); }
+.z-dropdown   { z-index: var(--z-dropdown); }
+.z-modal      { z-index: var(--z-modal); }
+.z-tooltip    { z-index: var(--z-tooltip); }
+.z-overlay    { z-index: var(--z-overlay); }
+
+/*----------------------------*/
+/*   forced colors (Win HC)   */
+/*----------------------------*/
+/* Forced colours (an OS high contrast theme) replace the palette with the
+   user's system colours and drop box-shadow entirely, so every shadow-based
+   focus ring would vanish. Restate the essentials with system colour keywords:
+   real outlines, real borders, no blur.
+
+   Everything here carries !important, for the same reason the high-contrast and
+   reduce-transparency rules above do: a media query adds no weight to the
+   cascade. Without it the focus ring loses to component
+   `:focus-visible { outline: none }` rules, the surface loses to later theme
+   stylesheets, and --surface-blur loses to the inline value written on <html>. */
+@media (forced-colors: active) {
+  :root {
+    --color-icon: CanvasText !important;
+    --surface-blur: 0px !important;
+  }
+
+  *:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Blur, a faint fill (--surface-bg) and a faint border are what separate a surface
+     from the page, and forced colours flatten all three, so give surfaces an
+     explicit flat fill and edge instead. */
+  .ui-content-container {
+    --surface-paint: Canvas !important;
+    --surface-filter: none !important;
+    border: 1px solid CanvasText !important;
+  }
+
+  .ui-background {
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
+    backdrop-filter: none !important;
+  }
+
+  /* A mask glyph is painted with background-color, which forced colours replace
+     with Canvas, so the glyph would vanish into the page. */
+  .icon-mask {
+    forced-color-adjust: none;
+    background-color: var(--color-icon) !important;
+  }
+}
+
+/* Icons are white glyphs tinted by a filter, and forced colours leave images
+   alone, so a light high contrast theme would render them white on white. Match
+   the filter to the system theme, which those themes still report. Set the
+   filter directly as well as the token, in case a rule sets the filter past it. */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  :root { --icon-brightness: brightness(0) !important; }
+  .icon-img { filter: brightness(0) !important; }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  :root { --icon-brightness: brightness(100) !important; }
+  .icon-img { filter: brightness(100) !important; }
+}

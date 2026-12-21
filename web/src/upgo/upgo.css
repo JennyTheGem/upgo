@@ -1,0 +1,1710 @@
+/* The page fills the shell's height, so only the project list and the project scroll. */
+.beyAppShell:has(.upgo) .beyAppShell__column {
+  block-size: 100dvh;
+}
+
+.beyAppShell:has(.upgo) {
+  padding-inline-end: 0;
+}
+
+/* The project pane runs to the window's top, right and bottom edges, so its glow can; the panes pad themselves. */
+.beyAppShell .beyAppShell__main:has(.upgo) {
+  display: flex;
+  min-block-size: 0;
+  padding-block: 0;
+  padding-inline-end: 0;
+}
+
+/* Beats app.css :root whatever the load order. Nothing scrolls the page here. */
+html:root:has(.upgo) {
+  scrollbar-gutter: auto;
+}
+
+.upgo {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+/* Phone: the list or one project, not split. */
+.upgo--stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.upgo > .beySplit__pane {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+/* Phase colours, muted to sit on the near-black. Hues keep clear of the orange accent, which stays for live parts. */
+:root {
+  --upgo-phase-done: oklch(80% 0 0);
+  --upgo-phase-now: oklch(74% 0.09 340);
+  --upgo-phase-next: oklch(73% 0.08 245);
+  --upgo-phase-later: oklch(74% 0.07 180);
+  --upgo-phase-wayLater: oklch(70% 0.06 290);
+  --upgo-phase-maybe: oklch(60% 0.015 260);
+}
+
+.upgoPhaseBadge .beyBadge__dot {
+  background-color: var(--upgo-phase);
+}
+
+/* Counts on tabs and filter buttons read as muted text after the label, not as an accent bubble. */
+.upgo .beyBtn__badge {
+  position: static;
+  transform: none;
+  min-inline-size: 0;
+  block-size: auto;
+  margin-inline-start: var(--gap-2xs);
+  padding: 0;
+  background: none;
+  color: var(--color-fg-secondary);
+  font-size: 0.8125em;
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.upgo .beyTabs__list--underline .beyBtnGroup__pill {
+  background-color: var(--color-foreground);
+}
+
+.upgo .beyTabs__list--underline .beyBtn--active:not(.beyBtn--pilled) {
+  --bey-btn-bg: linear-gradient(var(--color-foreground), var(--color-foreground)) center bottom / 100% 2px no-repeat;
+  --bey-btn-bg-hover: var(--bey-btn-bg);
+}
+
+.upgo .beyBtn--active:not(.beyTabs__list *) {
+  --bey-btn-bg: var(--fill-strong);
+  --bey-btn-bg-hover: var(--fill-strong);
+}
+
+/* Switchers outside the tabs slide a neutral pill, not the accent. */
+.upgo .beyBtnGroup__pill {
+  background-color: var(--fill-strong);
+}
+
+/* BeyondUI progress bars in neutral grey: done is not live, so it gets no accent. Stacked parts pick their own greys. */
+.upgo .beyProgress {
+  --bey-progress-color: color-mix(in srgb, var(--color-foreground) 55%, var(--color-background));
+  --bey-progress-gap: 3px;
+}
+
+/* Each part is its own rounded pill, split by a gap of page. */
+.upgo .beyProgress__part,
+.upgo .beyProgress__rest {
+  border-radius: var(--radius-pill);
+}
+
+/* Project list */
+.upgoSide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding-inline-end: var(--padding-sm);
+  padding-block: var(--padding-md) calc(var(--padding-md) + var(--safe-bottom));
+}
+
+.upgoSide__scroll {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.upgoSide__heading {
+  margin: var(--padding-lg) 0 var(--gap-xs);
+  padding-inline: calc(var(--padding-xs) + var(--padding-md));
+  font-size: var(--type-meta);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-fg-secondary);
+}
+
+.upgoSide__heading:first-child {
+  margin-block-start: var(--padding-sm);
+}
+
+.upgoProjects {
+  display: grid;
+  gap: var(--gap-2xs);
+  margin: 0;
+  padding: var(--focus-ring-width) var(--padding-xs);
+  list-style: none;
+}
+
+/* The row carries hover and current; its context menu lives on the list. */
+.upgoRow {
+  display: grid;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.upgoProject {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: var(--padding-sm) var(--padding-md);
+  border-radius: var(--radius-sm);
+  color: var(--color-foreground);
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upgoRow:hover {
+    background-color: var(--fill-subtle);
+  }
+}
+
+.upgoRow:has(> a:active) {
+  background-color: var(--fill-subtle-hover);
+  transition-duration: var(--duration-instant);
+}
+
+.upgoRow:has(> [aria-current="page"]) {
+  background-color: var(--fill-subtle-hover);
+}
+
+.upgoProject:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+.upgoProject--skeleton {
+  display: grid;
+  gap: var(--gap-xs);
+}
+
+.upgoProject--skeleton > :last-child {
+  block-size: 0.25rem;
+  border-radius: var(--radius-pill);
+}
+
+/* A favourite's star sits before its name; other names start at the same edge. */
+.upgoProject__title {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2xs);
+  min-inline-size: 0;
+}
+
+.upgoProject__star,
+.upgoProject__icon {
+  flex: none;
+  color: var(--color-fg-secondary);
+}
+
+.upgoProjects--overview {
+  margin-block-end: var(--gap-sm);
+}
+
+.upgoProject__name {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upgoProject__counts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font-size: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-secondary);
+}
+
+.upgoProject__meter,
+.upgoProject__error {
+  grid-column: 1 / -1;
+}
+
+.upgoProject__error {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: var(--type-small);
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
+/* One project: the full width of the pane. Only running text keeps a line length. */
+.upgoMain {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+/* The project's whole pane box: the glow sits on it, so it ignores the page's padding and stays put while the page scrolls. */
+.upgoView {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  /* Solid fills: the glow would shine through BeyondUI's see-through ones. */
+  --fill-subtle: color-mix(in srgb, var(--color-foreground) 5%, var(--color-background));
+  --fill-subtle-hover: color-mix(in srgb, var(--color-foreground) 9%, var(--color-background));
+  --fill-strong: color-mix(in srgb, var(--color-foreground) 17%, var(--color-background));
+  --surface-bg: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+  --surface-chrome: var(--color-background);
+}
+
+.upgoPage {
+  box-sizing: border-box;
+  padding: var(--padding-md) calc(var(--padding-lg) + var(--safe-right)) calc(var(--padding-xl) + var(--safe-bottom)) var(--padding-lg);
+}
+
+@media (max-width: 40rem) {
+  .upgoPage {
+    padding-inline: var(--padding-md) calc(var(--padding-md) + var(--safe-right));
+  }
+}
+
+.upgoPage--loading {
+  display: grid;
+  gap: var(--gap-lg);
+  padding-block-start: var(--padding-xl);
+}
+
+/* The dusk band, turned to hang from the pane's top edge behind the header, fading out before the goals.
+   Beside the project list it starts on the divider line, the middle of the resize strip. */
+.upgoGlow {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: -1;
+  block-size: min(22rem, 70%);
+  pointer-events: none;
+  transform: scaleY(-1);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
+}
+
+.upgoGlow[data-fallback] {
+  background: radial-gradient(ellipse 80% 100% at 50% 100%, color-mix(in oklab, var(--color-accent-solid) 10%, transparent), transparent 75%);
+}
+
+.upgoGlow[data-fallback][data-finished] {
+  background: radial-gradient(ellipse 80% 100% at 50% 100%, color-mix(in oklab, var(--upgo-finished-glow) 12%, transparent), transparent 75%);
+}
+
+.beySplit .upgoGlow {
+  inset-inline-start: calc(var(--gap-sm) / -2);
+}
+
+@media (forced-colors: active), (prefers-reduced-transparency: reduce) {
+  .upgoGlow {
+    display: none;
+  }
+}
+
+.upgoHead__skeleton {
+  inline-size: 12rem;
+  font-size: var(--type-title);
+}
+
+/* The loading page keeps the real page's shape, so nothing jumps when it fills in. */
+.upgoSkeleton__head {
+  display: grid;
+  gap: var(--gap-sm);
+}
+
+.upgoSkeleton__purpose {
+  inline-size: min(100%, 28rem);
+}
+
+.upgoSkeleton__path {
+  inline-size: min(100%, 16rem);
+  font-size: var(--type-small);
+}
+
+.upgoSkeleton__now {
+  block-size: 5.5rem;
+  border-radius: var(--radius-md);
+}
+
+.upgoSkeleton__bar {
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+}
+
+.upgoSkeleton__tabs {
+  display: flex;
+  gap: var(--gap-lg);
+  padding-block-end: var(--padding-sm);
+  border-block-end: 1px solid var(--surface-border);
+}
+
+.upgoSkeleton__tabs > * {
+  inline-size: 4.5rem;
+}
+
+.upgoSkeleton__row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.upgoSkeleton__check {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline: var(--padding-xs);
+}
+
+.upgoSkeleton__badge {
+  inline-size: 3.5rem;
+  block-size: 1.25rem;
+  border-radius: var(--radius-pill);
+}
+
+.upgoHead {
+  display: grid;
+  gap: var(--gap-xs);
+  min-inline-size: 0;
+  padding-block: var(--padding-lg) var(--padding-md);
+}
+
+.upgoHead > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.upgoHead__back {
+  justify-self: start;
+  margin-inline-start: calc(var(--padding-sm) * -1);
+}
+
+/* The overview: figures and the phase donut, then what is in progress, then the project table. */
+.upgoOverview {
+  display: grid;
+  align-content: start;
+  gap: var(--gap-xl);
+  container: upgo-overview / inline-size;
+}
+
+/* Top row in two halves: the figures 2 by 2 on the left, the phase donut centred in the right half. Stacks when narrow. */
+.upgoOverview__top {
+  display: grid;
+  align-items: center;
+  gap: var(--gap-xl) calc(var(--gap-xl) * 2);
+  min-inline-size: 0;
+}
+
+@container upgo-overview (min-width: 44rem) {
+  .upgoOverview__top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .upgoOverview__donut.beyDonutChart {
+    justify-self: center;
+  }
+}
+
+.upgoOverview__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-xl);
+  min-inline-size: 0;
+}
+
+.upgoOverview__figure.beyStatTile {
+  --bey-stat-tile-value-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  contain: none;
+}
+
+.upgoOverview__donut.beyDonutChart {
+  --bey-donut-chart-size: 8.5rem;
+  inline-size: min(100%, 24rem);
+  gap: var(--gap-md) var(--gap-xl);
+  min-inline-size: 0;
+}
+
+.upgoOverview__part {
+  display: grid;
+  align-content: start;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+}
+
+.upgoOverview__heading {
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+}
+
+.upgoOverview__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+.upgoOverview__goal {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-block-size: 2.5rem;
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--surface-border);
+  font-size: var(--type-body);
+}
+
+.upgoOverview__title {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-foreground);
+  font: inherit;
+  font-weight: var(--weight-label);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.upgoOverview__link {
+  display: block;
+  max-inline-size: 18rem;
+  border-radius: var(--radius-xs);
+  color: var(--color-foreground);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upgoOverview__title:hover,
+  .upgoOverview__link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-secondary);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.upgoOverview__title:focus-visible,
+.upgoOverview__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.upgoOverview__project {
+  flex: none;
+  max-inline-size: 45%;
+  margin-inline-start: auto;
+}
+
+.upgoOverview__projectName {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.upgoOverview__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-inline-size: 5rem;
+}
+
+.upgoOverview__progress > :first-child {
+  flex: 1 1 auto;
+  min-inline-size: 3rem;
+}
+
+.upgoOverview__percent {
+  flex: none;
+  min-inline-size: 2.5em;
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-secondary);
+  text-align: end;
+}
+
+/* The name with its favorite star. */
+.upgoHead__title {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.upgoHead__name {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--type-title);
+  font-weight: var(--weight-title);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-title);
+  overflow-wrap: anywhere;
+}
+
+/* Hangs the field's padding and border outside, so the text lines up with the name and path. */
+.upgoHead__purpose {
+  margin-inline-start: calc(-1 * (var(--padding-md) + 1px));
+  inline-size: min(100% + var(--padding-md) + 1px, 75ch);
+  font-size: var(--type-body);
+}
+
+.upgoHead__path {
+  justify-self: start;
+  font-size: var(--type-meta);
+  color: var(--color-fg-secondary);
+}
+
+/* Now: the goals in the current phase, numbered. */
+.upgoNow {
+  margin-block-start: var(--padding-md);
+}
+
+.upgoNow__title {
+  margin: 0 0 var(--gap-xs);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-heading);
+}
+
+.upgoNow__list {
+  display: grid;
+  gap: var(--gap-2xs);
+  margin: 0;
+  padding: 0 0 0 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.upgoNow__list li::marker {
+  color: var(--color-fg-secondary);
+}
+
+.upgoNow__item > * {
+  vertical-align: middle;
+}
+
+.upgoNow__item {
+  font-size: var(--type-body);
+  line-height: var(--leading-loose);
+}
+
+.upgoNow__text {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-label);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upgoNow__text:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-secondary);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.upgoNow__text:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.upgoNow__tags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  margin-inline-start: var(--gap-sm);
+}
+
+/* Progress by phase: the BeyondUI stacked bar with its legend, at a small text size. */
+.upgoProgress {
+  margin-block-start: var(--padding-md);
+  font-size: var(--type-meta);
+}
+
+/* Progress tab: the burn-up chart, full width, a neutral line. */
+.upgoBurnUp {
+  display: grid;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  padding-block: var(--padding-md) var(--padding-lg);
+}
+
+.upgoBurnUp__title {
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.upgoBurnUp__note {
+  max-inline-size: 75ch;
+  margin: 0 0 var(--gap-sm);
+  font-size: var(--type-meta);
+  color: var(--color-fg-secondary);
+}
+
+/* Done per day, in greys: done is history, not live. */
+.upgoDoneMap {
+  display: grid;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  padding-block: 0 var(--padding-lg);
+}
+
+/* The grid takes the width, the numbers sit beside it once there is room and under it before. */
+.upgoDoneMap {
+  container-type: inline-size;
+}
+
+.upgoDoneMap__body {
+  display: grid;
+  gap: var(--gap-lg);
+  min-inline-size: 0;
+}
+
+@container (min-width: 44rem) {
+  .upgoDoneMap__body {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    align-items: start;
+  }
+}
+
+.upgoDoneMap__main {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+/* Square cells sized so the weeks fill the width; 3rem is the weekday labels plus the focus ring room. */
+.upgoDoneMap__grid.beyHeatmap {
+  --bey-heatmap-color: var(--color-foreground);
+  --bey-heatmap-cell: clamp(0.625rem, calc((100cqi - 3rem) / var(--upgo-weeks) - var(--bey-heatmap-gap)), 1.75rem);
+}
+
+.upgoDoneMap__grid .beyHeatmap__legend {
+  align-self: flex-start;
+}
+
+.upgoDoneMap__stats {
+  font-size: var(--type-meta);
+}
+
+/* Map: hubs white and larger, goals in their phase colour, working goals in the accent. Set per run in GoalMap. */
+.upgoMap {
+  display: grid;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  padding-block: var(--padding-md) var(--padding-lg);
+}
+
+.upgoMap__note {
+  max-inline-size: 75ch;
+  margin: 0;
+  font-size: var(--type-meta);
+  color: var(--color-fg-secondary);
+}
+
+/* Open in the pane: out to the pane's sides through the page padding, most of the window tall. */
+.upgoMap__graph.beyGraphView {
+  width: auto;
+  block-size: max(24rem, 72dvh);
+  margin-inline: calc(-1 * var(--padding-lg)) calc(-1 * (var(--padding-lg) + var(--safe-right)));
+}
+
+@media (max-width: 40rem) {
+  .upgoMap__graph.beyGraphView {
+    margin-inline: calc(-1 * var(--padding-md)) calc(-1 * (var(--padding-md) + var(--safe-right)));
+  }
+}
+
+/* The glow fades out above and below, so the graph's box never shows as an edge. */
+.upgoMap__graph .beyGraphView__glow {
+  mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+}
+
+.upgoMap__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upgoMap__graph .beyGraphView__node::after {
+  background: var(--upgo-map-dot, var(--color-foreground));
+}
+
+.upgoBurnUp__chart {
+  --bey-line-chart-color: color-mix(in srgb, var(--color-foreground) 80%, var(--color-background));
+  --bey-line-chart-area: 0.12;
+  height: clamp(10rem, 30vh, 16rem);
+}
+
+/* All goals, a quiet line behind the done one. */
+.upgoBurnUp__plot {
+  display: grid;
+}
+
+.upgoBurnUp__plot > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.upgoBurnUp__chart--total {
+  --bey-line-chart-color: var(--color-fg-secondary);
+  --bey-line-chart-width: 1px;
+}
+
+.upgoBurnUp__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  margin: 0;
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-secondary);
+}
+
+.upgoTabs__list {
+  margin-block-end: var(--padding-md);
+}
+
+/* Goals */
+.upgoGoals {
+  display: grid;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.upgoGoals__region {
+  min-inline-size: 0;
+}
+
+/* Traps: one folded row with its count, the add button beside the fold. */
+.upgoTraps {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap-xs);
+  min-inline-size: 0;
+  border-block: 1px solid var(--surface-border);
+}
+
+.upgoTraps__fold {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.upgoTraps__add {
+  margin-block-start: var(--padding-xs);
+}
+
+.upgoTraps__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+}
+
+.upgoTraps__title .beyIcon {
+  color: var(--color-warning);
+}
+
+.upgoTraps__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upgoTrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--gap-sm);
+  padding-block: var(--padding-sm);
+}
+
+.upgoTrap + .upgoTrap {
+  border-block-start: 1px solid var(--surface-border);
+}
+
+.upgoTrap__text {
+  display: grid;
+  gap: var(--gap-2xs);
+  min-inline-size: 0;
+  max-inline-size: 75ch;
+}
+
+.upgoTrap__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.upgoTrap__title {
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+}
+
+.upgoTrap__body {
+  font-size: var(--type-meta);
+  color: var(--color-fg-secondary);
+}
+
+/* Search and adds on one line, the filters under them. */
+.upgoGoals__tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gap-sm) var(--gap-md);
+  padding-block: var(--padding-lg) var(--padding-sm);
+}
+
+.upgoGoals__search {
+  min-inline-size: 0;
+}
+
+.upgoGoals__adds,
+.upgoGoals__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.upgoGoals__filters {
+  grid-column: 1 / -1;
+}
+
+@container (max-width: 34rem) {
+  .upgoGoals__tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.upgoGoals .beyEmptyState {
+  padding-block: var(--padding-xl);
+}
+
+/* Sections: a heading row with number, title, open count, done bar and menu, the goals under it. */
+.upgoSection__head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  min-block-size: 2.25rem;
+  padding-block: var(--gap-2xs);
+  padding-inline-start: var(--padding-xs);
+}
+
+.upgoSection__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+}
+
+.upgoSection__name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The section name folds its section. */
+.upgoSection__fold {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--gap-2xs) 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The whole header row folds; it lights up as one. */
+.upgoSection__head[data-folds] {
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--duration-fast, 150ms) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upgoSection__head[data-folds]:hover {
+    background-color: var(--fill-subtle);
+  }
+}
+
+.upgoSection__head[data-folds]:active:not(:has(.upgoSection__more:active)) {
+  background-color: var(--fill-subtle-hover);
+}
+
+.upgoSection__fold:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 0;
+}
+
+.upgoSection__chevron {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--color-fg-secondary);
+  transform: rotate(-90deg);
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.upgoSection__chevron[data-open] {
+  transform: none;
+}
+
+.upgoSection__chevron svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upgoSection__chevron {
+    transition: none;
+  }
+}
+
+.upgoSection__n {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-secondary);
+}
+
+.upgoSection__count {
+  flex: none;
+  font-size: var(--type-meta);
+  color: var(--color-fg-secondary);
+  white-space: nowrap;
+}
+
+.upgoSection__meter {
+  flex: 0 1 8rem;
+  inline-size: auto;
+  min-inline-size: 2rem;
+}
+
+.upgoSection__more {
+  margin-inline-start: auto;
+}
+
+.upgoGoals__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Virtual rows: every row is exactly --row tall, so the list can mount only the ones in view.
+   Text inside clips to one line instead of growing the row. */
+.upgoGoals__rows {
+  margin-block-start: var(--padding-md);
+}
+
+.upgoGoals__rows > li {
+  box-sizing: border-box;
+  block-size: var(--row);
+  min-block-size: 0;
+}
+
+.upgoGoals__item,
+.upgoGoals__item > * {
+  box-sizing: border-box;
+  block-size: 100%;
+}
+
+/* The drag grip sits in the gutter left of the row, so rows keep their alignment. It shows on hover and focus, always by touch. */
+.upgoGoal {
+  position: relative;
+}
+
+.upgoGoal__grip.beySortableList__handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -1.375rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  color: var(--color-fg-secondary);
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast, 150ms) ease-out;
+}
+
+li:hover .upgoGoal__grip,
+li:focus-within .upgoGoal__grip,
+li[data-lifted] .upgoGoal__grip {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .upgoGoal__grip.beySortableList__handle {
+    opacity: 0.6;
+  }
+}
+
+/* Phones have a narrower page gutter: the grip fits inside it. */
+@media (max-width: 40rem) {
+  .upgoGoal__grip.beySortableList__handle {
+    inset-inline-start: calc(-1 * var(--padding-md));
+    inline-size: var(--padding-md);
+    min-inline-size: 0;
+  }
+}
+
+.upgoGoals__headRow {
+  display: flex;
+  align-items: flex-end;
+  min-inline-size: 0;
+}
+
+.upgoGoals__headRow > .upgoSection__head {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.upgoGoals__rows .upgoSection__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upgoGoals__rows .upgoGoal__note,
+.upgoGoals__rows .upgoGoal__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upgoGoals__rows .upgoGoal__meta {
+  display: block;
+}
+
+.upgoGoals__rows .upgoGoal__meta > * + * {
+  margin-inline-start: var(--gap-sm);
+}
+
+/* A goal on one line: check, title and id (the id gives way first), tags, menu. Rows sit on hairlines. */
+.upgoGoal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-block-size: 2.75rem;
+  padding-block: var(--padding-xs);
+  border-block-start: 1px solid var(--surface-border);
+}
+
+.upgoGoal__check {
+  --bey-btn-fg: var(--color-fg-secondary);
+  --bey-btn-fg-hover: var(--color-foreground);
+}
+
+/* Archived goals: read-only, so the check column stays empty. */
+.upgoGoal__spacer {
+  inline-size: 2rem;
+}
+
+.upgoGoal--archived {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.upgoGoal__date {
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-secondary);
+  white-space: nowrap;
+}
+
+.upgoGoal[data-working] .upgoGoal__check {
+  --bey-btn-fg: var(--color-foreground);
+}
+
+.upgoGoal__main {
+  display: grid;
+  gap: var(--gap-2xs);
+  min-inline-size: 0;
+}
+
+.upgoGoal__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.upgoGoal__title {
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-snug);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.upgoGoal__line .upgoGoal__title {
+  flex: 0 1 auto;
+  min-inline-size: 4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .upgoGoal__title:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-secondary);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.upgoGoal__title:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.upgoGoal[data-status="done"] .upgoGoal__title,
+.upgoGoal[data-status="dropped"] .upgoGoal__title {
+  font-weight: var(--weight-label);
+  color: var(--color-fg-secondary);
+}
+
+.upgoGoal[data-status="dropped"] .upgoGoal__title {
+  text-decoration: line-through;
+}
+
+.upgoGoal__id {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--type-small);
+  color: var(--color-fg-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upgoGoal__tags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+
+.upgoGoal__size {
+  font-family: var(--font-mono);
+}
+
+.upgoGoal__scope {
+  display: block;
+  max-inline-size: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upgoGoal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2xs) var(--gap-sm);
+  max-inline-size: 100%;
+  margin: 0;
+  font-size: var(--type-small);
+  letter-spacing: var(--tracking-small);
+  color: var(--color-fg-secondary);
+}
+
+.upgoGoal__note {
+  max-inline-size: 75ch;
+  margin: 0;
+  font-size: var(--type-meta);
+  color: var(--color-fg-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Narrow: the title wraps to two lines, the id and the tags go under it. */
+@container (max-width: 34rem) {
+  .upgoGoal {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .upgoGoal__line {
+    flex-direction: column;
+    gap: var(--gap-2xs);
+  }
+
+  .upgoGoal__line .upgoGoal__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+
+  .upgoGoal__id {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  .upgoGoal__tags {
+    grid-column: 2;
+    grid-row: 2;
+    flex-wrap: wrap;
+  }
+
+  .upgoGoal__more {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* Virtual goal rows keep their fixed height: the title stays on one line and the id shares it. */
+@container (max-width: 34rem) {
+  .upgoGoals__rows .upgoGoal:not(.upgoSuggestionRow) .upgoGoal__line {
+    flex-direction: row;
+    gap: var(--gap-sm);
+  }
+
+  .upgoGoals__rows .upgoGoal:not(.upgoSuggestionRow) .upgoGoal__line .upgoGoal__title {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .upgoGoals__rows .upgoGoal:not(.upgoSuggestionRow) .upgoGoal__id {
+    flex: 1 1 0;
+  }
+
+  /* No room for a note line over the tags: the goal's detail shows it. */
+  .upgoGoals__rows .upgoGoal:not(.upgoSuggestionRow, .upgoGoal--archived) .upgoGoal__note {
+    display: none;
+  }
+
+  .upgoGoals__rows .upgoGoal__scope {
+    display: none;
+  }
+
+  /* An archived goal has no menu button: its tags take that column and the note stays. */
+  .upgoGoals__rows .upgoGoal--archived .upgoGoal__tags {
+    grid-column: 3;
+    grid-row: 1;
+    flex-wrap: nowrap;
+  }
+}
+
+/* A goal read in full, in a side sheet (a bottom sheet on a phone). */
+.beySheet--right .beySheet__panel.upgoGoalDetail {
+  width: min(92vw, 30rem);
+}
+
+.upgoGoalDetail__body {
+  display: grid;
+  gap: var(--gap-lg);
+  min-inline-size: 0;
+  font-size: var(--type-body);
+}
+
+.upgoGoalDetail__tags,
+.upgoGoalDetail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-xs);
+  margin: 0;
+}
+
+.upgoGoalDetail__text {
+  margin: 0;
+  max-inline-size: 65ch;
+  line-height: var(--leading-prose);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.upgoGoalDetail__prose {
+  max-inline-size: 65ch;
+  line-height: var(--leading-prose);
+}
+
+.upgoGoalDetail__part {
+  display: grid;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+}
+
+.upgoGoalDetail__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gap-sm);
+  margin: 0;
+  font-size: var(--type-meta);
+  font-weight: var(--weight-heading);
+  color: var(--color-fg-secondary);
+}
+
+.upgoGoalDetail__path {
+  min-inline-size: 0;
+  font-weight: var(--weight-body);
+  overflow-wrap: anywhere;
+}
+
+.upgoGoalDetail__pointers {
+  font-family: var(--font-mono);
+  font-size: var(--type-meta);
+}
+
+.upgoGoalDetail__lines {
+  display: grid;
+  gap: var(--gap-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.upgoGoalDetail__file {
+  max-block-size: 24rem;
+  margin: 0;
+  padding: var(--padding-sm);
+  overflow: auto;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  font-size: var(--type-meta);
+  line-height: var(--leading-body);
+}
+
+.upgoGoalDetail__file:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* A related goal: a small button that may break a long ref. */
+.upgoRelated.upgoRelated {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Markdown in bodies, traps and detail files. */
+.upgoMarkdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.upgoMarkdown :is(p, ul, ol, pre, blockquote, h3, h4, h5, h6) {
+  margin: 0;
+}
+
+.upgoMarkdown :is(h3, h4, h5, h6) {
+  font-size: 1em;
+  font-weight: var(--weight-heading);
+}
+
+.upgoMarkdown h3 {
+  font-size: 1.15em;
+}
+
+.upgoMarkdown :is(ul, ol) {
+  padding-inline-start: 1.4em;
+}
+
+.upgoMarkdown ul {
+  list-style: disc;
+}
+
+.upgoMarkdown ol {
+  list-style: decimal;
+}
+
+.upgoMarkdown li + li,
+.upgoMarkdown li > * + * {
+  margin-block-start: var(--gap-xs);
+}
+
+.upgoMarkdown code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-xs);
+  background-color: var(--fill-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* A scroll box may shrink to nothing in a flex column. */
+.upgoMarkdown pre {
+  flex-shrink: 0;
+  padding: var(--padding-sm);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background-color: var(--fill-subtle);
+  overflow-wrap: normal;
+}
+
+.upgoMarkdown pre code {
+  padding: 0;
+  background: none;
+}
+
+.upgoMarkdown blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding-inline-start: var(--padding-md);
+  border-inline-start: 2px solid var(--surface-border);
+}
+
+.upgoMarkdown hr {
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--surface-border);
+}
+
+.upgoMarkdown a {
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-fg-secondary);
+  text-underline-offset: 0.2em;
+}
+
+.upgoMarkdown a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Dropping: the reason, common reasons under it. */
+.upgoReason {
+  display: grid;
+  gap: var(--gap-md);
+}
+
+.upgoReason__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+}
+
+.upgoGoalDetail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  justify-content: flex-end;
+  padding-block-start: var(--padding-lg);
+}
+
+/* Editor: a centred dialog wide enough for three selects in a row, a bottom sheet on a phone. */
+.beyDialog .beyDialog__card.upgoEditor {
+  width: min(100%, 34rem);
+}
+
+.upgoEditor__form {
+  display: grid;
+  gap: var(--gap-md);
+  min-inline-size: 0;
+  padding: var(--focus-ring-width);
+}
+
+.upgoEditor__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--gap-md);
+}
+
+.upgoEditor__row > * {
+  min-inline-size: 0;
+}
+
+.upgoEditor__fields {
+  display: grid;
+  align-content: start;
+  gap: var(--gap-md);
+  min-inline-size: 0;
+}
+
+/* The goal editor: main fields left, scope, links and pointers right; stacked when narrow. */
+.beyDialog .beyDialog__card.upgoEditor--wide {
+  width: min(100%, 60rem);
+}
+
+.upgoEditor__columns {
+  display: grid;
+  gap: var(--gap-md);
+  min-inline-size: 0;
+}
+
+/* Side by side on wide screens, with a hairline between; stacked below. */
+@media (min-width: 48rem) {
+  .upgoEditor--wide .upgoEditor__columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--gap-xl);
+  }
+
+  .upgoEditor--wide .upgoEditor__side {
+    padding-inline-start: var(--gap-xl);
+    border-inline-start: 1px solid var(--surface-border);
+  }
+}
+
+.upgoEditor__side {
+  min-inline-size: 0;
+}
+
+.upgoEditor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--gap-sm);
+  padding-block-start: var(--padding-sm);
+}
+
+@media (forced-colors: active) {
+  .upgoRow:has(> [aria-current="page"]) {
+    forced-color-adjust: none;
+    background-color: SelectedItem;
+    color: SelectedItemText;
+  }
+
+  .upgoProject:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* Suggestions: a goal row (check, text, menu), a tools row, and the bar while rows are selected. */
+.upgoGoal.upgoSuggestionRow {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.upgoSuggestionRow[data-selected] {
+  background: var(--fill-subtle);
+}
+
+.upgoSuggestionRow[data-selected] .upgoGoal__check {
+  --bey-btn-fg: var(--color-foreground);
+}
+
+.upgoSuggestionTwin {
+  color: var(--color-warning);
+}
+
+.upgoSuggestionRelated {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.upgoSuggestionTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding-block: var(--padding-lg) 0;
+}
+
+.upgoSuggestionSort {
+  margin-inline-start: auto;
+  max-inline-size: 100%;
+}
+
+/* One row at every width: the count truncates, the actions never wrap. */
+.beySticky.upgoSuggestionBar {
+  flex-wrap: nowrap;
+}
+
+.upgoSuggestionBar__count {
+  min-inline-size: 0;
+  padding-inline-start: var(--padding-xs);
+  font-size: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.upgoSuggestionBar__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+
+/* A narrow pane collapses the text buttons (SelectionBar.tsx): icon only, as tight as the circle ones. */
+.upgoSuggestionBar__actions .beyBtn--collapsed {
+  --bey-btn-pad-x: var(--bey-btn-pad-y);
+}
+
+/* Goal selection: a quiet selected row, as the suggestion rows have. */
+.upgoGoal[data-selected] {
+  background: var(--fill-subtle);
+}
+
+.upgoGoal[data-selected] .upgoGoal__check {
+  --bey-btn-fg: var(--color-foreground);
+}
+
+/* Selection bar: a floating, opaque pill centred above the bottom edge. Goals and suggestions share it. */
+.beySticky.upgoSuggestionBar[data-edge="bottom"] {
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--padding-sm));
+  margin-inline: auto;
+  margin-block: var(--padding-md) 0;
+  bottom: calc(1.5rem + var(--safe-bottom, 0px));
+  padding: var(--padding-xs);
+  background: color-mix(in srgb, var(--color-foreground) 7%, var(--color-background));
+  border: var(--surface-border-width) solid var(--surface-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.beySticky.upgoSuggestionBar[data-edge="bottom"] > .beySticky__surface {
+  display: none;
+}

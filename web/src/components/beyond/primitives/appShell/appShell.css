@@ -1,0 +1,138 @@
+/* App shell: a sidebar column, a column of top bar over the page, and an optional aside. */
+.beyAppShell {
+    --bey-app-shell-gap: var(--gap-sm);
+    /* The height the side columns fill: the viewport, or the box when contained. */
+    --bey-app-shell-height: 100dvh;
+    /* What the side columns keep clear of: the gap plus the notch and home indicator. */
+    --bey-app-shell-top: max(var(--bey-app-shell-gap), var(--safe-top));
+    --bey-app-shell-bottom: max(var(--bey-app-shell-gap), var(--safe-bottom));
+
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    box-sizing: border-box;
+    min-block-size: var(--bey-app-shell-height);
+    padding-inline: max(var(--bey-app-shell-gap), var(--safe-left)) max(var(--bey-app-shell-gap), var(--safe-right));
+}
+
+/* Inside a frame, not on the screen's edges: no notch or home indicator insets anywhere in it. */
+.beyAppShell--contained {
+    --bey-app-shell-height: 100cqb;
+    --safe-top: 0px;
+    --safe-right: 0px;
+    --safe-bottom: 0px;
+    --safe-left: 0px;
+
+    container-type: size;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+/* Only the page column is left, edge to edge; the sticky bar pads by the insets itself. */
+.beyAppShell[data-drawer] {
+    padding-inline: 0;
+}
+
+.beyAppShell__skip {
+    position: absolute;
+    inset-block-start: var(--bey-app-shell-top);
+    inset-inline-start: calc(var(--bey-app-shell-gap) + var(--safe-left));
+    z-index: var(--z-dropdown);
+}
+
+/* Out of sight until it has focus, but still the first stop for Tab. */
+.beyAppShell__skip:not(:focus-visible) {
+    clip-path: inset(50%);
+}
+
+.beyAppShell__side,
+.beyAppShell__aside {
+    position: sticky;
+    top: var(--bey-app-shell-top);
+    flex: none;
+    block-size: calc(var(--bey-app-shell-height) - var(--bey-app-shell-top) - var(--bey-app-shell-bottom));
+    margin-block: var(--bey-app-shell-top) var(--bey-app-shell-bottom);
+}
+
+.beyAppShell__side {
+    padding-inline-end: var(--bey-app-shell-gap);
+}
+
+/* The sidebar is a drawer in a portal; nothing is left here to take room. */
+.beyAppShell[data-drawer] .beyAppShell__side {
+    display: contents;
+}
+
+.beyAppShell__column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-self: stretch;
+    min-inline-size: 0;
+}
+
+.beyAppShell__bar {
+    flex-wrap: nowrap;
+}
+
+/* Beside a column the bar is not on the screen's side edges, only its top. */
+.beyAppShell__bar:not([data-safe-area]) {
+    padding-top: max(var(--padding-sm), var(--safe-top));
+}
+
+.beyAppShell__header {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--gap-sm);
+    min-inline-size: 0;
+}
+
+.beyAppShell__main {
+    flex: 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--padding-md) var(--padding-md) max(var(--padding-md), var(--safe-bottom));
+}
+
+/* Edge to edge, so the page keeps clear of a notch on the side itself, level with the bar above. */
+.beyAppShell[data-drawer] .beyAppShell__main {
+    padding-inline: max(var(--padding-md), var(--safe-left)) max(var(--padding-md), var(--safe-right));
+}
+
+/* The skip link's target, not a control: focus only moves where reading and Tab start. */
+.beyAppShell__main:focus-visible {
+    outline: none;
+}
+
+.beyAppShell__aside[hidden] {
+    display: none;
+}
+
+/* Keeps its width while the column folds around it, so nothing reflows on the way. */
+.beyAppShell__asideInner {
+    box-sizing: border-box;
+    inline-size: calc(var(--bey-app-shell-aside) + var(--bey-app-shell-gap));
+    block-size: 100%;
+    padding-inline-start: var(--bey-app-shell-gap);
+}
+
+/* Compound selector: outranks the surface's own padding and overflow wherever this file loads. */
+.beyAppShell__asidePanel.ui-content-container {
+    block-size: 100%;
+    padding: var(--padding-md);
+    border-radius: var(--radius-lg);
+    overflow: auto;
+}
+
+/* The sidebar mark, turned to face the far side. */
+.beyAppShell__asideGlyph {
+    display: inline-flex;
+    transform: scaleX(-1);
+}
+
+.beyAppShell__asideGlyph:dir(rtl) {
+    transform: none;
+}

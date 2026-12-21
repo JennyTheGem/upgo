@@ -1,0 +1,168 @@
+/* Accordion. The panel height is a spring in Accordion.tsx; this file draws the rows. */
+
+.beyAccordion {
+    --bey-accordion-pad-x: var(--padding-sm);
+    --bey-accordion-pad-y: var(--padding-md);
+    --bey-accordion-radius: var(--radius-sm);
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.beyAccordion--plain > .beyAccordion__item + .beyAccordion__item {
+    border-top: 1px solid var(--color-divider);
+}
+
+.beyAccordion--separated {
+    --bey-accordion-pad-x: var(--padding-default);
+    /* The card clips the row, so the row itself stays square. */
+    --bey-accordion-radius: 0;
+
+    gap: var(--gap-sm);
+}
+
+/* Outweighs the surface's own padding: the trigger and the content pad themselves. */
+.beyAccordion--separated > .beyAccordion__item {
+    padding: 0;
+    border-radius: var(--radius-lg);
+}
+
+.beyAccordion__item {
+    min-width: 0;
+}
+
+/* Undoes the global heading look: the heading is only there for the outline. */
+.beyAccordion__heading {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+}
+
+.beyAccordion__trigger {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--gap-md);
+    width: 100%;
+    padding: var(--bey-accordion-pad-y) var(--bey-accordion-pad-x);
+    border-radius: var(--bey-accordion-radius);
+    color: var(--color-foreground);
+    font-size: var(--text-base);
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-default);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* A single accordion that cannot close its open item: nothing happens on press. */
+.beyAccordion__trigger[aria-disabled="true"] {
+    cursor: default;
+}
+
+@media (hover: hover) {
+    .beyAccordion__trigger:hover:not(:disabled, [aria-disabled="true"]) {
+        background-color: var(--fill-subtle);
+    }
+}
+
+/* Feedback on press down, before the panel moves. */
+.beyAccordion__trigger:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: var(--fill-subtle-hover);
+    transition-duration: var(--duration-instant);
+}
+
+/* Inset, so the card's clip never cuts the ring. */
+.beyAccordion__trigger:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+.beyAccordion__title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.beyAccordion__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--color-fg-secondary);
+    transition: scale var(--duration-fast) var(--ease-out-strong);
+}
+
+.beyAccordion__trigger:active:not(:disabled, [aria-disabled="true"]) .beyAccordion__icon {
+    scale: 0.85;
+}
+
+.beyAccordion__chevron {
+    display: inline-flex;
+}
+
+.beyAccordion__chevron svg {
+    width: 1.25em;
+    height: 1.25em;
+}
+
+.beyAccordion__content {
+    padding: 0 var(--bey-accordion-pad-x) var(--bey-accordion-pad-y);
+    color: var(--color-fg-secondary);
+    line-height: 1.55;
+}
+
+/* A coarse pointer gets a 44px row, whatever the density. */
+@media (pointer: coarse) {
+    .beyAccordion__trigger {
+        min-height: 44px;
+    }
+}
+
+/* The height and the chevron are springs, collapsed in Accordion.tsx. The press scale goes, the fills fade briefly. */
+html[data-reduce-motion] .beyAccordion__trigger {
+    transition: background-color var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyAccordion__icon {
+    transition: none;
+}
+
+html[data-reduce-motion] .beyAccordion__trigger:active .beyAccordion__icon {
+    scale: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyAccordion__trigger {
+        transition: background-color var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyAccordion__icon {
+        transition: none;
+    }
+
+    html:not([data-full-motion]) .beyAccordion__trigger:active .beyAccordion__icon {
+        scale: none;
+    }
+}
+
+/* Forced colours strip the fills and the box-shadow ring. Focus becomes an outline,
+   the chevron keeps its turn and takes the text colour. */
+@media (forced-colors: active) {
+    .beyAccordion__trigger:focus-visible {
+        outline: 2px solid Highlight !important;
+        outline-offset: -2px;
+    }
+
+    .beyAccordion__icon {
+        color: CanvasText;
+    }
+
+    .beyAccordion__trigger:disabled,
+    .beyAccordion__trigger:disabled .beyAccordion__icon {
+        color: GrayText;
+    }
+}

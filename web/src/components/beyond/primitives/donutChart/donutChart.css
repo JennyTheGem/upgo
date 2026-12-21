@@ -1,0 +1,300 @@
+/* Registered so the sweep can transition. */
+@property --bey-donut-chart-sweep {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 360deg;
+}
+
+.beyDonutChart {
+    --bey-donut-chart-size: 10rem;
+    --bey-donut-chart-lift: 3px;
+    --bey-donut-chart-dim: 0.45;
+    --bey-donut-chart-draw: calc(var(--duration-very-slow) * 1.6);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-lg) var(--gap-xl);
+    align-items: center;
+    border-radius: var(--radius-sm);
+}
+
+.beyDonutChart--interactive {
+    -webkit-user-select: none;
+    user-select: none;
+    /* The lift is the press feedback, so no grey flash on top of it. */
+    -webkit-tap-highlight-color: transparent;
+}
+
+.beyDonutChart--interactive:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--gap-xs);
+}
+
+/* The shown table takes the ring's height, so the page barely moves, and scrolls inside it. */
+.beyDonutChart > .beyChartTable--shown {
+    flex: 1 1 100%;
+    height: var(--bey-donut-chart-size);
+}
+
+.beyDonutChart__ring {
+    position: relative;
+    flex: none;
+    width: var(--bey-donut-chart-size);
+    max-width: 100%;
+    aspect-ratio: 1;
+    container-type: inline-size;
+}
+
+.beyDonutChart__plot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.beyDonutChart__track {
+    fill: var(--color-divider);
+}
+
+/* --bey-dx and --bey-dy point out along the part's own radius, so it lifts out and returns the same way. */
+.beyDonutChart__segment {
+    fill: var(--bey-donut-chart-color);
+    transition: translate var(--duration-medium) var(--ease-out-strong), opacity var(--duration-fast) var(--ease-out);
+}
+
+.beyDonutChart--interactive .beyDonutChart__segment {
+    cursor: pointer;
+}
+
+.beyDonutChart__segment[data-active] {
+    translate: calc(var(--bey-dx) * var(--bey-donut-chart-lift)) calc(var(--bey-dy) * var(--bey-donut-chart-lift));
+}
+
+.beyDonutChart[data-active] .beyDonutChart__segment:not([data-active]) {
+    opacity: var(--bey-donut-chart-dim);
+}
+
+.beyDonutChart__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* Shrinks with the hole, so a thick ring never runs over the text. */
+    padding: max(22%, calc((50 - var(--bey-donut-chart-hole) * 0.85) * 1%));
+    text-align: center;
+    pointer-events: none;
+}
+
+.beyDonutChart__value {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--color-foreground);
+    font-size: clamp(var(--text-base), 15cqi, 2.5rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beyDonutChart__caption {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--color-fg-secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beyDonutChart__legend {
+    display: flex;
+    flex: 1 1 10rem;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.beyDonutChart__item {
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: center;
+    padding: var(--padding-xs) var(--padding-sm);
+    border-radius: var(--radius-xs);
+    color: var(--color-foreground);
+    font-size: var(--text-control);
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.beyDonutChart__item[data-active] {
+    background: var(--fill-subtle-hover);
+}
+
+/* Each row is something a finger taps. */
+@media (pointer: coarse) {
+    .beyDonutChart--interactive .beyDonutChart__item {
+        min-height: 44px;
+    }
+}
+
+.beyDonutChart__swatch {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.beyDonutChart__swatch rect {
+    fill: var(--bey-donut-chart-color);
+}
+
+.beyDonutChart__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beyDonutChart__amount,
+.beyDonutChart__share {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.beyDonutChart__share {
+    min-width: 4ch;
+    color: var(--color-fg-secondary);
+}
+
+/* Sweeps in clockwise from the top once in view, the centre fades with it. */
+.beyDonutChart[data-state] .beyDonutChart__plot {
+    mask-image: conic-gradient(var(--color-pure-black) var(--bey-donut-chart-sweep), transparent 0);
+    transition: --bey-donut-chart-sweep var(--bey-donut-chart-draw) var(--ease-out-strong);
+}
+
+.beyDonutChart[data-state="hidden"] .beyDonutChart__plot {
+    --bey-donut-chart-sweep: 0deg;
+}
+
+.beyDonutChart[data-state] .beyDonutChart__center {
+    transition: opacity var(--duration-medium) var(--ease-out);
+}
+
+.beyDonutChart[data-state="hidden"] .beyDonutChart__center {
+    opacity: 0;
+}
+
+/* No sweep and no lift, only a short fade. */
+html[data-reduce-motion] .beyDonutChart[data-state] .beyDonutChart__plot {
+    mask-image: none;
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyDonutChart[data-state="hidden"] .beyDonutChart__plot {
+    opacity: 0;
+}
+
+html[data-reduce-motion] .beyDonutChart[data-state] .beyDonutChart__center {
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyDonutChart__segment[data-active] {
+    translate: none;
+}
+
+html[data-reduce-motion] .beyDonutChart__segment {
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyDonutChart__item {
+    transition: background-color var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyDonutChart[data-state] .beyDonutChart__plot {
+        mask-image: none;
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyDonutChart[data-state="hidden"] .beyDonutChart__plot {
+        opacity: 0;
+    }
+
+    html:not([data-full-motion]) .beyDonutChart[data-state] .beyDonutChart__center {
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyDonutChart__segment[data-active] {
+        translate: none;
+    }
+
+    html:not([data-full-motion]) .beyDonutChart__segment {
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyDonutChart__item {
+        transition: background-color var(--duration-reduced) var(--ease-default);
+    }
+}
+
+/* Printed, or with no script to sweep it, the ring is simply there.
+   !important: the hidden and reduce motion rules above weigh more. */
+@media print, (scripting: none) {
+    .beyDonutChart[data-state] :is(.beyDonutChart__plot, .beyDonutChart__center) {
+        mask-image: none !important;
+        opacity: 1 !important;
+    }
+}
+
+/* Forced colours strip fills, so each part gets its own pattern, matched in the legend. */
+@media (forced-colors: active) {
+    .beyDonutChart__segment,
+    .beyDonutChart__swatch rect {
+        forced-color-adjust: none;
+        fill: var(--bey-donut-chart-pattern);
+        stroke: CanvasText;
+        stroke-width: 0.6;
+    }
+
+    .beyDonutChart__swatch rect {
+        stroke-width: 1;
+    }
+
+    .beyDonutChart__segment[data-active] {
+        stroke: Highlight;
+        stroke-width: 1.5;
+    }
+
+    .beyDonutChart__ink {
+        forced-color-adjust: none;
+        fill: CanvasText;
+    }
+
+    .beyDonutChart__hatch {
+        forced-color-adjust: none;
+        fill: none;
+        stroke: CanvasText;
+        stroke-width: 0.8;
+    }
+
+    .beyDonutChart__track {
+        fill: GrayText;
+    }
+
+    .beyDonutChart__item[data-active] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+
+    .beyDonutChart__caption,
+    .beyDonutChart__share {
+        color: CanvasText;
+    }
+}

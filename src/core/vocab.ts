@@ -6,6 +6,8 @@ export const OPEN_STATUSES = ["planned", "partial"] as const
 export const SIZES = ["S", "M", "L"] as const
 export const POINTER_KEYS = ["files", "seam", "depends", "trap", "how", "check", "options", "where"] as const
 
+export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
 export type Phase = (typeof PHASES)[number]
 export type Status = (typeof STATUSES)[number]
 export type Size = (typeof SIZES)[number]

@@ -1,69 +1,159 @@
-/* Velora float mode: the sidebar and the view float on the page with one gap between them. */
-.appShell {
-    display: grid;
-    grid-template-columns: clamp(220px, 22vw, 290px) minmax(0, 1fr);
-    gap: var(--gap-sm);
-    height: 100dvh;
-    padding: max(var(--gap-sm), var(--safe-top)) max(var(--gap-sm), var(--safe-right)) max(var(--gap-sm), var(--safe-bottom)) max(var(--gap-sm), var(--safe-left));
-    box-sizing: border-box;
+/* Theme: BeyondUI's own tokens (components/beyond/index.css) with the BeyondUI site's dark ground and
+   ember accent, Outfit (self-hosted, public/fonts). Neutral near-black, white type; the accent only on live parts (focus,
+   selection, the primary action). */
+:root {
+  --color-background: #110f13;
+  --color-ui: rgba(25, 23, 28, 0.82);
+  --color-foreground: #ecebef;
+  --color-accent-solid: #f46824;
+  --color-accent-secondary: #e23a56;
+  --color-accent: color-mix(in srgb, var(--color-accent-solid) 30%, transparent);
+  /* Fills under --color-on-accent text. */
+  --color-accent-strong: var(--color-accent-solid);
+  --color-on-accent: #110f13;
+
+  /* Flat panels. */
+  --surface-bg: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+  --surface-border: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  --surface-filter: none;
+
+  --font-sans: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* Type scale. Every size, weight, tracking and leading in upgo's CSS uses these. */
+  --type-title: 1.25rem;
+  --type-bar-title: 1.0625rem;
+  --type-body: var(--text-control);
+  --type-meta: 0.8125rem;
+  --type-small: 0.75rem;
+
+  --weight-body: 400;
+  --weight-label: 500;
+  --weight-heading: 600;
+  --weight-title: 650;
+
+  --tracking-title: -0.01em;
+  --tracking-small: 0.01em;
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-body: 1.5;
+  --leading-prose: 1.6;
+  --leading-loose: 1.75;
 }
 
-/* The sidebar is darker than the main view. */
-.appSidebarContent {
-    --surface-paint: var(--surface-rail);
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-md);
-    height: 100%;
-    padding: var(--padding-sm);
+body {
+  color: var(--color-foreground);
+  font-family: var(--font-sans), sans-serif;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
-.appBrand {
-    padding: var(--padding-xs) var(--padding-sm) 0;
-    letter-spacing: -0.02em;
+/* BeyondUI's base sizes headings for documents (h3 1.4rem, open tracking). Here a heading is a section
+   heading until its class picks another role. */
+h1, h2, h3, h4, h5, h6 {
+  font-size: var(--type-body);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
-.appBrand::after {
-    content: ".";
-    color: var(--color-accent-solid);
+/* BeyondUI components on upgo's scale. Their CSS loads after app.css, so :root lifts these above it. */
+:root :is(.beyDialog__title, .beySheet__title, .beyEmpty__title) {
+  font-size: var(--type-bar-title);
 }
 
-.appMain {
-    min-width: 0;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
+:root :is(.beyDialog__description, .beySheet__description, .beyAlert__text) {
+  font-size: var(--type-body);
 }
 
-.appEmpty code {
-    font-size: inherit;
+/* Native scrollbars (page, text fields, viewers): thin, rounded, on a clear track. Scroll regions use ScrollArea.
+   The page keeps its gutter, so a bar showing up never moves the layout. */
+:root {
+  --upgo-scroll-thumb: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  --upgo-scroll-thumb-hover: color-mix(in srgb, var(--color-foreground) 40%, transparent);
 }
 
-/* Narrow: one column, the project strip on top, the view scrolling under it. */
-@media (max-width: 767px) {
-    .appShell {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr);
-    }
+:root {
+  scrollbar-gutter: stable;
+}
 
-    .appSidebar {
-        height: auto;
-    }
+/* Firefox has only the standard pair; Chromium and Safari get the pseudo-elements, hover included. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--upgo-scroll-thumb) transparent;
+  }
+}
 
-    .appSidebarContent {
-        flex-direction: row;
-        align-items: center;
-        height: auto;
-    }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
 
-    .appSidebarContent .projectListLabel {
-        display: none;
-    }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
 
-    .appSidebarContent .projectList {
-        min-width: 0;
-        flex: 1;
-    }
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--upgo-scroll-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--upgo-scroll-thumb-hover);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-xs);
+  background: var(--fill-subtle);
+  color: var(--color-foreground);
+}
+
+/* The island hangs from the window's top edge at its middle, over every page: zero tall and out of flow, so it moves nothing. */
+.upgoIslandDock {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-dropdown);
+  block-size: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.upgoIslandDock > * {
+  pointer-events: auto;
+}
+
+/* Narrow: the max is the text's width, the pill's own side padding comes on top. */
+@media (max-width: 40rem) {
+  .upgoIslandDock .upgoIsland {
+    --bey-isl-max: min(28rem, calc(100cqi - 2 * var(--padding-xl)));
+  }
+}
+
+.upgoPanel {
+  min-block-size: 60dvh;
+}
+
+.upgoMono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* No sidebar: the page's own padding is the only one. */
+.beyAppShell:not([data-drawer]) {
+  padding-inline-start: var(--safe-left);
+}
+
+/* A finished project's glow. */
+:root {
+  --upgo-finished-glow: oklch(62% 0.11 152);
+  --upgo-finished-glow-2: oklch(55% 0.08 172);
 }

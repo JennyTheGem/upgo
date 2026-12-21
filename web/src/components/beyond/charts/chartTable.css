@@ -1,0 +1,82 @@
+/* Shown, it fills the chart's box and scrolls inside it, so the page never moves. */
+.beyChartTable {
+    --bey-chart-table-ground: var(--color-background);
+}
+
+.beyChartTable--shown {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-xs);
+}
+
+.beyChartTable--shown:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--gap-xs);
+}
+
+.beyChartTable__table {
+    width: 100%;
+    /* Separate, so the sticky header keeps its rule. */
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--color-foreground);
+    font-size: var(--text-control);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+}
+
+.beyChartTable__caption {
+    padding: var(--padding-xs) var(--padding-sm);
+    text-align: start;
+    color: var(--color-fg-secondary);
+    font-weight: 550;
+}
+
+.beyChartTable th,
+.beyChartTable td {
+    padding: var(--padding-xs) var(--padding-sm);
+    text-align: start;
+    font-weight: 400;
+}
+
+/* The header stays in view while the rows scroll under it. */
+.beyChartTable thead th {
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid var(--color-divider);
+    background: var(--bey-chart-table-ground);
+    color: var(--color-fg-secondary);
+    font-weight: 550;
+}
+
+.beyChartTable tbody th {
+    color: var(--color-fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+.beyChartTable tbody tr + tr :is(th, td) {
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.beyChartTable .beyChartTable__value {
+    text-align: end;
+    white-space: nowrap;
+}
+
+.beyChartTable td.beyChartTable__value {
+    font-weight: 500;
+}
+
+/* A second value, such as a share, reads after the first. */
+.beyChartTable td.beyChartTable__value ~ td.beyChartTable__value {
+    color: var(--color-fg-secondary);
+    font-weight: 400;
+}
+
+@media (forced-colors: active) {
+    .beyChartTable thead th {
+        border-bottom-color: CanvasText;
+    }
+}

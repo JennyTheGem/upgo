@@ -1,0 +1,371 @@
+/* Sidebar: a column of navigation on the panel surface that folds to an icon rail. */
+.beySidebar {
+    --bey-sidebar-pad: var(--padding-xs);
+    --bey-sidebar-item-pad: var(--padding-sm);
+    --bey-sidebar-icon: 1.25rem;
+    --bey-sidebar-radius: var(--radius-lg);
+    /* One item's icon, padding and 1px edges, plus the sidebar's own padding and border. */
+    --bey-sidebar-rail: calc(var(--bey-sidebar-icon) + 2 * var(--bey-sidebar-item-pad) + 2px + 2 * var(--bey-sidebar-pad) + 2 * var(--surface-border-width));
+}
+
+/* Compound selector: outranks the surface's own padding and overflow wherever this file loads. */
+.beySidebar.ui-content-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    /* Written by the resize handle's spring, so a fold or a drag moves it. */
+    inline-size: var(--bey-sidebar-size, 16rem);
+    block-size: 100%;
+    min-block-size: 0;
+    flex: none;
+    padding: var(--bey-sidebar-pad);
+    border-radius: var(--bey-sidebar-radius);
+    /* The resize handle reaches past the edge. Each region below clips its own content. */
+    overflow: visible;
+    contain: layout;
+    /* The labels follow the width on screen, so a drag out of the rail shows them as they get room. */
+    container: beySidebar / inline-size;
+}
+
+.beySidebar[data-collapsed].ui-content-container {
+    inline-size: var(--bey-sidebar-size, var(--bey-sidebar-rail));
+}
+
+/* Measured for the rail width the resize handle folds to. */
+.beySidebar__probe {
+    position: absolute;
+    inline-size: var(--bey-sidebar-rail);
+    block-size: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Every item, the toggle and the folding labels share one box, so the icons stay in one column at every width. */
+.beySidebar :is(.beySidebar__item, .beySidebar__toggle, .beySidebar__groupLabel) {
+    --bey-btn-pad-x: var(--bey-sidebar-item-pad);
+    --bey-btn-pad-y: var(--padding-xs);
+    --bey-btn-icon-size: var(--bey-sidebar-icon);
+    --bey-btn-radius: var(--radius-sm);
+}
+
+/* The regions clip what a fold or a narrow drag pushes past the edge. Their padding and the
+   matching negative margin keep focus rings, which are drawn outside a control, inside the clip. */
+.beySidebar__top,
+.beySidebar__body,
+.beySidebar__footer {
+    margin: calc(-1 * var(--bey-sidebar-pad));
+    padding: var(--bey-sidebar-pad);
+    overflow: hidden;
+}
+
+.beySidebar__top {
+    display: flex;
+    align-items: center;
+    flex: none;
+}
+
+/* The header shrinks to nothing, so the toggle rides the edge into the rail's one column.
+   No padding or gap of its own: either would keep space in the rail and push the toggle off centre. */
+.beySidebar__header {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.beySidebar__header > :first-child {
+    margin-inline-start: var(--bey-sidebar-item-pad);
+}
+
+.beySidebar__toggle {
+    flex: none;
+    margin-inline-start: auto;
+}
+
+.beySidebar__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.beySidebar__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    flex: none;
+}
+
+/* Groups */
+.beySidebar__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+}
+
+.beySidebar__groupHead {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Two classes, so it outranks the Button size and tone it overrides wherever the files load. */
+.beySidebar .beySidebar__groupLabel {
+    --bey-btn-fg: var(--color-fg-secondary);
+    --bey-btn-font: var(--text-control);
+    --bey-btn-weight: 500;
+
+    min-inline-size: 0;
+    padding: var(--padding-xs) var(--bey-sidebar-item-pad);
+    color: var(--color-fg-secondary);
+    font-size: var(--text-control);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* Folded over the current page: full ink and weight, so it is not colour alone. */
+.beySidebar .beySidebar__groupLabel[data-marked] {
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-weight: 600;
+
+    color: var(--color-foreground);
+    font-weight: 600;
+}
+
+span.beySidebar__groupLabel {
+    flex: 1 1 auto;
+    letter-spacing: 0.01em;
+}
+
+/* Stands in for the label in the rail. A border, so forced colours keep it. */
+.beySidebar__rule {
+    position: absolute;
+    inset-inline: var(--bey-sidebar-item-pad);
+    top: 50%;
+    border-block-start: 1px solid var(--color-divider);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.beySidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.beySidebar__cell {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.beySidebar__row {
+    position: relative;
+    display: flex;
+    min-inline-size: 0;
+}
+
+/* One element, re-parented to the current item's row and sprung there by layout animation. */
+.beySidebar__indicator {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    background: var(--fill-subtle-hover);
+}
+
+/* The indicator carries the current page's tint, so the row keeps only its ink and weight. */
+.beySidebar__item {
+    z-index: 1;
+}
+
+.beySidebar .beySidebar__item:is([aria-current="page"], [data-marked]) {
+    --bey-btn-bg: transparent;
+    --bey-btn-bg-hover: transparent;
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-weight: 600;
+}
+
+/* The count and a parent's chevron sit at the row's end. Badge paints the count, the slot only places it. */
+.beySidebar__item .beyBtn__badge {
+    all: unset;
+    display: inline-flex;
+}
+
+.beySidebar__item :is(.beyBtn__label + .beyBtn__icon, .beyBtn__label + .beyBtn__badge) {
+    margin-inline-start: auto;
+}
+
+/* Rotates from pointing along the row to pointing down when open. */
+.beySidebar__chevron {
+    display: inline-grid;
+    rotate: -90deg;
+    color: var(--color-fg-secondary);
+    transition: rotate var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+
+.beySidebar__chevron:dir(rtl) {
+    rotate: 90deg;
+}
+
+[aria-expanded="true"] .beySidebar__chevron {
+    rotate: 0deg;
+}
+
+/* A tree line down from the parent's icon, so the label column lines up with the parent's. */
+.beySidebar__sub > .beySidebar__list {
+    margin-inline-start: calc(var(--bey-sidebar-item-pad) + var(--bey-sidebar-icon) / 2);
+    padding-block-start: var(--gap-2xs);
+    padding-inline-start: calc(var(--bey-sidebar-icon) / 2 + var(--gap-sm) - var(--bey-sidebar-item-pad));
+    border-inline-start: 1px solid var(--color-divider);
+}
+
+/* In the rail a count shrinks to a dot on the icon's corner. A border, so forced colours keep it. */
+.beySidebar__row[data-badge]::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: var(--padding-xs);
+    inset-inline-start: calc(var(--bey-sidebar-item-pad) + var(--bey-sidebar-icon) - 0.3rem);
+    border: 0.2rem solid var(--color-accent-strong);
+    border-radius: var(--radius-pill);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* The labels fade as the width springs, so the rail is reached with only the icons showing. */
+.beySidebar__header,
+.beySidebar__groupLabel,
+.beySidebar__rule,
+.beySidebar__item .beyBtn__label,
+.beySidebar__item .beyBtn__badge,
+.beySidebar__item .beySidebar__chevron,
+.beySidebar__row::after {
+    transition: opacity var(--duration-fast) var(--ease-out), visibility var(--duration-fast);
+}
+
+/* The rail look: folded (not while a drag pulls it open), or narrower than any label fits. */
+.beySidebar[data-collapsed]:not(:has(> .beyResize--dragging)) {
+    :is(.beySidebar__header, .beySidebar__groupLabel, .beySidebar__item .beyBtn__label, .beySidebar__item .beyBtn__badge, .beySidebar__item .beySidebar__chevron) {
+        opacity: 0;
+    }
+
+    /* Out of reach as well as out of sight, so the rail tabs through items only. */
+    .beySidebar__header,
+    .beySidebar__groupLabel {
+        visibility: hidden;
+    }
+
+    .beySidebar__item .beyBtn__label {
+        text-overflow: clip;
+    }
+
+    .beySidebar__rule,
+    .beySidebar__row[data-badge]::after {
+        opacity: 1;
+    }
+
+    .beySidebar__sub {
+        display: none;
+    }
+
+    .beySidebar__body {
+        scrollbar-width: none;
+    }
+}
+
+@container beySidebar (max-width: 8rem) {
+    :is(.beySidebar__header, .beySidebar__groupLabel, .beySidebar__item .beyBtn__label, .beySidebar__item .beyBtn__badge, .beySidebar__item .beySidebar__chevron) {
+        opacity: 0;
+    }
+
+    .beySidebar__header,
+    .beySidebar__groupLabel {
+        visibility: hidden;
+    }
+
+    .beySidebar__item .beyBtn__label {
+        text-overflow: clip;
+    }
+
+    .beySidebar__rule,
+    .beySidebar__row[data-badge]::after {
+        opacity: 1;
+    }
+
+    .beySidebar__sub {
+        display: none;
+    }
+
+    .beySidebar__body {
+        scrollbar-width: none;
+    }
+}
+
+/* The resize edge: no line of its own over the border, the grip shows on hover, focus and drag. */
+.beySidebar > .beySidebar__resize {
+    --bey-resize-line: transparent;
+    --bey-resize-grip: transparent;
+
+    position: absolute;
+    z-index: 3;
+    inset-block: var(--bey-sidebar-radius);
+    inset-inline-end: calc(var(--gap-sm) / -2 - var(--surface-border-width));
+}
+
+/* Drawer: the sheet is the surface and the scroller. */
+.beySidebar[data-drawer] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+}
+
+.beySidebar[data-drawer] :is(.beySidebar__top, .beySidebar__body, .beySidebar__footer) {
+    overflow: visible;
+}
+
+@media (pointer: coarse) {
+    /* A 44px target in the rail, with the icon still centred in it. */
+    .beySidebar {
+        --bey-sidebar-item-pad: max(var(--padding-sm), calc((44px - 2px - var(--bey-sidebar-icon)) / 2));
+    }
+
+    /* Touch has no hover, so the grip shows. */
+    .beySidebar > .beySidebar__resize {
+        --bey-resize-grip: var(--color-track);
+    }
+}
+
+/* Reduce motion: the chevron turns at once, the fades stay. */
+html[data-reduce-motion] .beySidebar__chevron {
+    transition: opacity var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beySidebar__chevron {
+        transition: opacity var(--duration-reduced);
+    }
+}
+
+/* Forced colours strip the indicator's fill, so the current row and a parent standing in for it get an edge. */
+@media (forced-colors: active) {
+    .beySidebar__indicator {
+        display: none;
+    }
+
+    .beySidebar .beySidebar__item:is([aria-current="page"], [data-marked]) {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+}

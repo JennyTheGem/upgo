@@ -1,0 +1,86 @@
+/* Tooltip. Placed in viewport coordinates by Tooltip.tsx, which sets data-side and the transform origin. */
+
+.beyTooltip {
+    /* Where it slides in from: a little toward the trigger. */
+    --bey-tip-from: translateY(var(--gap-xs));
+
+    position: fixed;
+    top: 0;
+    left: 0; /* physical: placeSpace writes x and y */
+    z-index: var(--z-tooltip);
+    box-sizing: border-box;
+    /* Measured before it is placed, so the width must not depend on where it sits. */
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 2 * var(--padding-sm)));
+    padding: var(--padding-xs) var(--padding-sm);
+    border: var(--surface-border-width) solid var(--surface-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-ui);
+    backdrop-filter: var(--panel-filter);
+    box-shadow: var(--shadow-md);
+    color: var(--color-foreground);
+    font-size: var(--text-control);
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    transition:
+        opacity var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
+}
+
+.beyTooltip[data-side="bottom"] { --bey-tip-from: translateY(calc(-1 * var(--gap-xs))); }
+.beyTooltip[data-side="left"]   { --bey-tip-from: translateX(var(--gap-xs)); }
+.beyTooltip[data-side="right"]  { --bey-tip-from: translateX(calc(-1 * var(--gap-xs))); }
+
+/* Transitions, so a hover back mid-fade reverses from where it is. */
+@starting-style {
+    .beyTooltip {
+        opacity: 0;
+        transform: var(--bey-tip-from) scale(0.96);
+    }
+}
+
+/* Leaves the way it came, taking no pointer on the way out. */
+.beyTooltip[data-state="closed"] {
+    pointer-events: none;
+    opacity: 0;
+    transform: var(--bey-tip-from) scale(0.96);
+    transition-timing-function: var(--ease-in);
+}
+
+/* A long press shows it on touch, so the press must not open the callout or select text. */
+@media (pointer: coarse) {
+    [data-bey-tooltip] {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
+
+html[data-reduce-transparency] .beyTooltip {
+    backdrop-filter: none;
+}
+
+/* Reduced motion keeps the fade and drops the slide and scale. */
+html[data-reduce-motion] .beyTooltip[data-state] {
+    transform: none;
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyTooltip[data-state] {
+        transform: none;
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+}
+
+/* The surface is told apart from the page by its fill and shadow, both stripped here. */
+@media (forced-colors: active) {
+    .beyTooltip {
+        background: Canvas !important;
+        color: CanvasText !important;
+        border: 1px solid CanvasText !important;
+        backdrop-filter: none !important;
+    }
+}

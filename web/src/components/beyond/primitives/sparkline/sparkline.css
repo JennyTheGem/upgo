@@ -1,0 +1,71 @@
+/* physical-file: the x axis is placed by data position, never mirrored. */
+/* Sized from the font and drawn in the text colour, so it reads as part of the line it sits in. */
+.beySparkline {
+    --bey-sparkline-color: currentColor;
+    --bey-sparkline-width: max(1px, 0.09em);
+    --bey-sparkline-area: 0.22;
+    --bey-sparkline-dot: calc(var(--bey-sparkline-width) * 3.5);
+
+    position: relative;
+    display: inline-block;
+    width: 4em;
+    height: 1em;
+    vertical-align: -0.15em;
+}
+
+.beySparkline__plot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* A line along the top or bottom edge keeps its full stroke. */
+    overflow: visible;
+}
+
+.beySparkline__line {
+    fill: none;
+    stroke: var(--bey-sparkline-color);
+    stroke-width: var(--bey-sparkline-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.beySparkline__fadeTop {
+    stop-color: var(--bey-sparkline-color);
+    stop-opacity: var(--bey-sparkline-area);
+}
+
+.beySparkline__fadeBottom {
+    stop-color: var(--bey-sparkline-color);
+    stop-opacity: 0;
+}
+
+.beySparkline__dot {
+    position: absolute;
+    top: calc(var(--bey-y) * 1%);
+    left: calc(var(--bey-x) * 1%);
+    width: var(--bey-sparkline-dot);
+    height: var(--bey-sparkline-dot);
+    border-radius: var(--radius-circle);
+    background: var(--bey-sparkline-color);
+    translate: -50% -50%;
+}
+
+html[data-reduce-transparency] .beySparkline__area {
+    display: none;
+}
+
+@media (forced-colors: active) {
+    .beySparkline__line {
+        stroke: CanvasText;
+    }
+
+    .beySparkline__area {
+        display: none;
+    }
+
+    .beySparkline__dot {
+        forced-color-adjust: none;
+        background: CanvasText;
+    }
+}

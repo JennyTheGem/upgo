@@ -1,10 +1,9 @@
 import { z } from "zod"
 
-import { PHASES, POINTER_KEYS, SIZES, STATUSES, isOpenStatus, type PointerKey } from "./vocab.ts"
+import { PHASES, POINTER_KEYS, SIZES, SLUG, STATUSES, isOpenStatus, type PointerKey } from "./vocab.ts"
 
 export * from "./vocab.ts"
 
-export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export const slug = z.string().max(60).regex(SLUG, "must be a lowercase slug like `random-logouts`")

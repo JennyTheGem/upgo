@@ -1,0 +1,202 @@
+/* Every row holds its line box in every state, so loading, error and data share one size. */
+.beyStatTile {
+    --bey-stat-tile-value-size: 2rem;
+    --bey-stat-tile-trend-width: 7rem;
+    --bey-stat-tile-trend-height: 2.5rem;
+    --bey-stat-tile-trend-color: var(--color-fg-secondary);
+    /* Pulled toward the text colour, so the ink holds 4.5:1 on the tile in both themes. */
+    --bey-stat-tile-good: color-mix(in srgb, var(--color-success) 80%, var(--color-foreground));
+    --bey-stat-tile-bad: var(--color-danger);
+
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--gap-md) var(--gap-lg);
+    min-width: 0;
+    padding: var(--padding-md) var(--padding-lg);
+    border-radius: var(--radius-lg);
+}
+
+.beyStatTile__text {
+    flex: 1 1 9rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    min-width: 0;
+}
+
+.beyStatTile__label {
+    margin: 0;
+    font-size: var(--text-control);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: var(--color-fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+.beyStatTile__value {
+    margin: 0;
+    min-block-size: 1lh;
+    font-size: var(--bey-stat-tile-value-size);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.beyStatTile__change {
+    margin: 0;
+    min-block-size: 1lh;
+    font-size: var(--text-control);
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: var(--color-fg-secondary);
+}
+
+.beyStatTile__skeleton {
+    max-width: 5ch;
+}
+
+.beyStatTile__skeleton--change {
+    max-width: 11em;
+}
+
+.beyStatTile__note {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    font-size: var(--text-base);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-fg-secondary);
+}
+
+.beyStatTile__note--error {
+    color: var(--color-danger);
+}
+
+.beyStatTile__note svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+}
+
+.beyStatTile__delta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-foreground);
+}
+
+.beyStatTile[data-tone="good"] .beyStatTile__delta {
+    color: var(--bey-stat-tile-good);
+}
+
+.beyStatTile[data-tone="bad"] .beyStatTile__delta {
+    color: var(--bey-stat-tile-bad);
+}
+
+.beyStatTile__glyph {
+    display: inline-flex;
+}
+
+.beyStatTile__glyph svg {
+    width: 1em;
+    height: 1em;
+}
+
+.beyStatTile[data-trend="up"] .beyStatTile__glyph svg {
+    rotate: -90deg;
+}
+
+.beyStatTile[data-trend="down"] .beyStatTile__glyph svg {
+    rotate: 90deg;
+}
+
+.beyStatTile .beyStatTile__trend {
+    display: block;
+    flex: 0 1 var(--bey-stat-tile-trend-width);
+    min-width: 4rem;
+    height: var(--bey-stat-tile-trend-height);
+    color: var(--bey-stat-tile-trend-color);
+}
+
+/* The label's link or button stretches over the whole tile. */
+.beyStatTile__hit {
+    all: unset;
+    cursor: pointer;
+}
+
+.beyStatTile__hit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.beyStatTile--linked {
+    transition:
+        border-color var(--duration-fast) var(--ease-default),
+        scale var(--duration-medium) var(--ease-out-strong);
+}
+
+.beyStatTile--linked:has(.beyStatTile__hit:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .beyStatTile--linked:hover {
+        border-color: var(--color-border-subtle-hover);
+    }
+
+    .beyStatTile--linked:hover .beyStatTile__label {
+        color: var(--color-foreground);
+    }
+}
+
+.beyStatTile--linked:active {
+    border-color: var(--color-border-subtle-hover);
+    scale: 0.985;
+    transition-duration: var(--duration-fast), var(--duration-instant);
+}
+
+@media (pointer: coarse) {
+    .beyStatTile--linked {
+        min-block-size: 44px;
+    }
+}
+
+html[data-reduce-motion] .beyStatTile--linked {
+    transition: border-color var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyStatTile--linked:active {
+    scale: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyStatTile--linked {
+        transition: border-color var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyStatTile--linked:active {
+        scale: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .beyStatTile--linked:has(.beyStatTile__hit:focus-visible) {
+        outline-color: Highlight;
+    }
+
+    .beyStatTile--linked:active {
+        border-color: Highlight !important;
+    }
+}

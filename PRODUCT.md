@@ -27,16 +27,16 @@ Goals live in the repo next to the code and are agent-native: agents read and wr
 ## Capabilities and Constraints
 
 - Items: id, section, title, body, phase (now, next, later, way later, maybe), status (planned, partial, done, dropped), size (S/M/L), scope tags, pointers, related refs, detail file, dates, note.
-- Sections (numbered, ordered), traps (read-only in the UI, edited via CLI).
-- Dashboard actions: filter/search, expand, edit, phase/status change, done with note, drop with reason, reopen, reorder (drag, Alt+Up/Down), section management, multi-select copy.
-- Project summary API gives per project: open, done, dropped counts, purpose, error.
+- Sections (numbered, ordered), traps.
+- Dashboard actions: filter/search, read, edit, start/stop, phase/status change, done with note, drop with reason, reopen, reorder (drag or keyboard), undo, section, trap and suggestion management, multi-select copy.
+- Project summary API gives per project: open, done, working and maybe counts, now and next goals, recently done, purpose, error.
 - Done and dropped items stay in the file as the archive.
 
 ## Brand Commitments
 
 - Dark theme.
 - Outfit as the UI font.
-- Magenta accent (`rgb(204, 26, 236)`).
+- Ember accent (`#f46824`), the same look as nest.
 
 ## Evidence on Hand
 
@@ -50,8 +50,9 @@ Real goals data from registered projects; no marketing claims needed (personal l
 
 ## Design Rules
 
-- Labels are sentence case: `.microLabel` is 0.8rem, 0.01em tracking, no caps. Section titles and status chips too ("done", not "DONE").
-- Body text keeps the font's own tracking; only display headings go negative (`-0.02em`).
+- UI comes from BeyondUI, copied into `web/src/components/beyond`, never linked. Nest's upgo page is the reference look.
+- Type, colour, spacing and radius come from the tokens in `web/src/app.css` and BeyondUI's `index.css` (`tests/web/designSystem.test.ts` checks type).
+- Labels are sentence case.
 - Colour means something: phase and status get a tone, size and scope chips stay neutral.
 - Focus is a 2px solid accent ring (`--color-focus-ring`), never a tinted one.
 - Icons sit bare in their colour, no tinted rounded square behind them.

@@ -114,7 +114,11 @@ export async function saveGoals(dir: string, file: GoalsFile): Promise<GoalsFile
     return clean
 }
 
-// Every write also clears expired working marks.
-export async function updateGoals(dir: string, mutate: (file: GoalsFile) => GoalsFile): Promise<GoalsFile> {
-    return withLock(join(dir, GOALS), async () => saveGoals(dir, mutate(expireWorking(readGoals(dir)))))
+// Every write also clears expired working marks. `after` runs under the same lock once the files are saved.
+export async function updateGoals(dir: string, mutate: (file: GoalsFile) => GoalsFile, after?: () => Promise<unknown>): Promise<GoalsFile> {
+    return withLock(join(dir, GOALS), async () => {
+        const saved = await saveGoals(dir, mutate(expireWorking(readGoals(dir))))
+        await after?.()
+        return saved
+    })
 }

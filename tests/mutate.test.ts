@@ -1,5 +1,4 @@
 import * as m from "../src/core/mutate.ts"
-import { applyOp, opSchema } from "../src/core/ops.ts"
 import { localIssues } from "../src/core/rules.ts"
 import { goalsFileSchema, isWorking, WORKING_HOURS, type GoalsFile } from "../src/core/schema.ts"
 import { D, fixture } from "./helpers.ts"
@@ -44,6 +43,17 @@ describe("items", () => {
         const f = valid(m.editItem(fixture(), "alpha", { section: 2 }, DAY))
         expect(ids(f)).toEqual(["beta", "gamma", "delta", "epsilon", "zeta", "alpha", "eta"])
         expect(() => m.editItem(fixture(), "alpha", { section: 9 }, DAY)).toThrow(/no section 9/)
+    })
+
+    it("editFields merges pointers per key, clearing beats setting, and needs a change", () => {
+        const both = valid(m.editFields(fixture(), "alpha", { pointers: { check: ["npm test"] }, title: undefined }, [], DAY))
+        expect(get(both, "alpha")).toMatchObject({ title: "Alpha", pointers: { files: ["src/a.ts"], check: ["npm test"] } })
+        expect(get(m.editFields(both, "alpha", { pointers: { files: ["b.ts"] } }, [], DAY), "alpha").pointers).toEqual({ files: ["b.ts"], check: ["npm test"] })
+        const cleared = get(valid(m.editFields(both, "alpha", { size: "L" }, ["pointers", "size"], DAY)), "alpha")
+        expect(cleared).not.toHaveProperty("pointers")
+        expect(cleared).not.toHaveProperty("size")
+        expect(() => m.editFields(fixture(), "alpha", { title: undefined }, [], DAY)).toThrow(/nothing to change/)
+        expect(() => m.editFields(fixture(), "nope", { pointers: {} }, [], DAY)).toThrow(/no item/)
     })
 
     it("does not mutate its input", () => {
@@ -130,13 +140,11 @@ describe("moving", () => {
         expect(() => m.moveItem(fixture(), "alpha", { section: 9 }, DAY)).toThrow(/no section/)
     })
 
-    it("nudges up and down within the section, optionally over visible items only", () => {
+    it("nudges up and down within the section", () => {
         expect(ids(m.nudgeItem(fixture(), "beta", "up")).slice(0, 3)).toEqual(["beta", "alpha", "gamma"])
         expect(ids(m.nudgeItem(fixture(), "beta", "down")).slice(0, 3)).toEqual(["alpha", "gamma", "beta"])
         expect(m.nudgeItem(fixture(), "alpha", "up")).toEqual(fixture())
         expect(m.nudgeItem(fixture(), "gamma", "down")).toEqual(fixture())
-        const visible = new Set(["alpha", "gamma"])
-        expect(ids(m.nudgeItem(fixture(), "gamma", "up", visible)).slice(0, 3)).toEqual(["gamma", "alpha", "beta"])
     })
 })
 
@@ -165,7 +173,7 @@ describe("sections and traps", () => {
         const { file, id } = m.addTrap(fixture(), { title: "Watch out", body: "Really" })
         expect(id).toBe("watch-out")
         valid(file)
-        const edited = valid(m.editTrap(file, id, { body: null, title: "Careful" }))
+        const edited = valid(m.editTrap(file, id, { body: "", title: "Careful" }))
         expect(edited.traps[1]).toEqual({ id, title: "Careful" })
         expect(valid(m.deleteTrap(edited, id)).traps).toHaveLength(1)
         expect(() => m.addTrap(fixture(), { id: "lock-trap", title: "x" })).toThrow(/already exists/)
@@ -178,41 +186,3 @@ describe("sections and traps", () => {
     })
 })
 
-describe("ops", () => {
-    const run = (op: unknown) => applyOp(fixture(), opSchema.parse(op), DAY)
-
-    it("parses and applies every op", () => {
-        expect(ids(run({ op: "add", item: { section: 2, title: "Op add", phase: "next" } }))).toContain("op-add")
-        expect(get(run({ op: "edit", id: "alpha", patch: { size: null, phase: "maybe" } }), "alpha")).not.toHaveProperty("size")
-        expect(get(run({ op: "done", id: "alpha", note: "yay" }), "alpha").status).toBe("done")
-        expect(get(run({ op: "drop", id: "alpha", reason: "meh" }), "alpha").note).toBe("meh")
-        expect(get(run({ op: "reopen", id: "zeta" }), "zeta").status).toBe("planned")
-        expect(ids(run({ op: "delete", id: "alpha" }))).not.toContain("alpha")
-        expect(ids(run({ op: "move", id: "gamma", before: "alpha" }))[0]).toBe("gamma")
-        expect(run({ op: "addSection", title: "New" }).sections).toHaveLength(4)
-        expect(run({ op: "renameSection", n: 1, title: "Kernel" }).sections[0].title).toBe("Kernel")
-        expect(run({ op: "moveSection", n: 2, before: 1 }).sections[0].n).toBe(2)
-        expect(() => run({ op: "deleteSection", n: 3 })).toThrow(/still holds/)
-        expect(applyOp(m.deleteItem(fixture(), "eta"), { op: "deleteSection", n: 3 }, DAY).sections).toHaveLength(2)
-        const trapped = run({ op: "addTrap", trap: { title: "Op trap", body: "b" }, at: 0 })
-        expect(trapped.traps[0]).toEqual({ id: "op-trap", title: "Op trap", body: "b" })
-        expect(applyOp(trapped, opSchema.parse({ op: "editTrap", id: "op-trap", patch: { title: "T", body: null } }), DAY).traps[0]).toEqual({ id: "op-trap", title: "T" })
-        expect(applyOp(trapped, opSchema.parse({ op: "deleteTrap", id: "op-trap" }), DAY).traps).toEqual(fixture().traps)
-    })
-
-    it("rejects malformed ops before they reach the file", () => {
-        for (const bad of [
-            { op: "nuke" },
-            { op: "drop", id: "alpha", reason: " " },
-            { op: "edit", id: "alpha", patch: { id: "x" } },
-            { op: "edit", id: "alpha", patch: { phase: "soon" } },
-            { op: "add", item: { section: 1, title: "x", phase: "now", updated: DAY } },
-            { op: "add", item: { section: 1, title: "x", phase: "now", created: "soon" } },
-            { op: "move", id: "../etc" },
-            { op: "addTrap", trap: { title: " " } },
-            { op: "editTrap", id: "x", patch: { title: "a\nb" } },
-        ]) {
-            expect(opSchema.safeParse(bad).success, JSON.stringify(bad)).toBe(false)
-        }
-    })
-})

@@ -1,0 +1,235 @@
+/* Tabs. The row is a Button.Group; this file only adds the underline look and the panel. */
+
+.beyTabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    /* Lets a long row shrink to the box and scroll, in a flex or grid parent too. */
+    min-width: 0;
+}
+
+.beyTabs__list--underline {
+    gap: var(--gap-2xs);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* A row too long for its box scrolls instead of wrapping, and fades only on a side
+   with more to see. The scroll padding keeps a tab scrolled into view clear of the fade. */
+.beyTabs__list.beyBtnGroup--horizontal {
+    --bey-tabs-fade: var(--padding-xl);
+    --bey-tabs-fade-start: 0px;
+    --bey-tabs-fade-end: 0px;
+    max-width: 100%;
+    scroll-padding-inline: var(--bey-tabs-fade);
+}
+
+.beyTabs__list.beyBtnGroup--horizontal > .beyBtn {
+    flex-shrink: 0;
+}
+
+.beyTabs__list[data-more-start] {
+    --bey-tabs-fade-start: var(--bey-tabs-fade);
+}
+
+.beyTabs__list[data-more-end] {
+    --bey-tabs-fade-end: var(--bey-tabs-fade);
+}
+
+.beyTabs__list:is([data-more-start], [data-more-end]) {
+    --bey-tabs-mask: transparent, var(--color-pure-black) var(--bey-tabs-fade-start), var(--color-pure-black) calc(100% - var(--bey-tabs-fade-end)), transparent;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    touch-action: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, var(--bey-tabs-mask));
+
+    &:dir(rtl) {
+        mask-image: linear-gradient(to left, var(--bey-tabs-mask));
+    }
+
+    &[data-dragging] {
+        cursor: grabbing;
+        user-select: none;
+    }
+
+    /* The scroller clips an outer ring, so focus draws inside the tab. */
+    & .beyBtn:focus-visible {
+        box-shadow: inset 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+    }
+
+    /* Room above for a tab's badge, which would be clipped. */
+    &:has(.beyBtn__badge) {
+        padding-block-start: 0.5em;
+        margin-block-start: -0.5em;
+    }
+}
+
+.beyTabs__list--underline.beyBtnGroup--vertical {
+    border-bottom: none;
+    border-inline-start: 1px solid var(--color-border-subtle);
+}
+
+.beyTabs__list--underline .beyBtn {
+    --bey-btn-fg: var(--color-fg-secondary);
+    --bey-btn-fg-hover: var(--color-foreground);
+}
+
+/* The selected label goes full ink, so the line is not the only sign. */
+.beyTabs__list--underline .beyBtn--active {
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-fg-hover: var(--color-foreground);
+}
+
+/* The sliding pill, flattened into a line along the bottom edge. */
+.beyTabs__list--underline .beyBtnGroup__pill {
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: var(--radius-2xs);
+    background-color: var(--color-accent-solid);
+}
+
+.beyTabs__list--underline.beyBtnGroup--vertical .beyBtnGroup__pill {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: 2px;
+    height: auto;
+}
+
+/* No pill under reduce motion, so the selected tab draws the line itself. */
+.beyTabs__list--underline .beyBtn--active:not(.beyBtn--pilled) {
+    --bey-btn-bg: linear-gradient(var(--color-accent-solid), var(--color-accent-solid)) center bottom / 100% 2px no-repeat;
+    --bey-btn-bg-hover: var(--bey-btn-bg);
+}
+
+.beyTabs__list--underline.beyBtnGroup--vertical .beyBtn--active:not(.beyBtn--pilled) {
+    --bey-btn-bg: linear-gradient(var(--color-accent-solid), var(--color-accent-solid)) left center / 2px 100% no-repeat;
+}
+
+.beyTabs__list--underline.beyBtnGroup--vertical:dir(rtl) .beyBtn--active:not(.beyBtn--pilled) {
+    --bey-btn-bg: linear-gradient(var(--color-accent-solid), var(--color-accent-solid)) right center / 2px 100% no-repeat;
+}
+
+/* Ghost drops the selected fill, so without the pill the tab paints it. */
+.beyTabs__list--pill .beyBtn--active:not(.beyBtn--pilled) {
+    --bey-btn-bg: var(--color-accent);
+    --bey-btn-bg-hover: var(--color-accent-hover);
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-fg-hover: var(--color-foreground);
+}
+
+/* Goo: one filtered layer behind the row paints the selection, so the selected
+   tab drops its own fill. The row isolates so the layer sits above its track. */
+.beyTabs__list--goo {
+    position: relative;
+    isolation: isolate;
+}
+
+.beyTabs__list--goo .beyBtn.beyBtn--active {
+    --bey-btn-bg: transparent;
+    --bey-btn-bg-hover: transparent;
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-fg-hover: var(--color-foreground);
+}
+
+.beyTabs__goo,
+.beyTabs__gooDefs {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Solid on purpose: the blobs only give the filter its shape. Not currentColor,
+   an inherited see-through colour would fall below the threshold. */
+.beyTabs__blob {
+    position: absolute;
+    top: 0;
+    left: 0; /* physical: moved by a physical translate */
+    background-color: var(--color-foreground);
+}
+
+/* The head carries its fill inside, so the squash scales the fill and not the travel. */
+.beyTabs__blob--head {
+    background-color: transparent;
+}
+
+.beyTabs__blobFill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-foreground);
+}
+
+.beyTabs__gooFill {
+    flood-color: var(--color-accent);
+}
+
+/* Beats a display utility in className, which would show every panel. */
+.beyTabs__panel[hidden] {
+    display: none;
+}
+
+.beyTabs__panel {
+    min-width: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-foreground);
+}
+
+.beyTabs__panel:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+/* Track: the panels in a row as tall as the tallest, so a switch never moves what is below. */
+.beyTabs__track {
+    min-width: 0;
+    overflow: clip;
+    /* Room for the focus rings of what sits at the edges. */
+    overflow-clip-margin: calc(var(--focus-ring-width) * 2);
+}
+
+.beyTabs__track--swipe {
+    touch-action: pan-y;
+}
+
+.beyTabs__track[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.beyTabs__rail {
+    --bey-tabs-dir: -1;
+    /* Space between panels, seen while swiping, and kept clear of the clip margin. */
+    --bey-tabs-gap: var(--gap-xl);
+
+    display: flex;
+    gap: var(--bey-tabs-gap);
+    transform: translateX(calc(var(--bey-tabs-at, 0) * var(--bey-tabs-dir) * (100% + var(--bey-tabs-gap))));
+}
+
+.beyTabs__rail:dir(rtl) {
+    --bey-tabs-dir: 1;
+}
+
+.beyTabs__rail > .beyTabs__panel {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+}
+
+@media (forced-colors: active) {
+    /* Forced colours strip the blob fill, the selected tab paints Highlight itself. */
+    .beyTabs__goo {
+        display: none !important;
+    }
+
+    .beyTabs__panel:focus-visible {
+        outline: 2px solid Highlight !important;
+        outline-offset: 2px;
+    }
+
+    /* A scrolling row clips an outer outline. */
+    .beyTabs__list:is([data-more-start], [data-more-end]) .beyBtn:focus-visible {
+        outline-offset: -2px !important;
+    }
+}

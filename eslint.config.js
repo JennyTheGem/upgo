@@ -17,6 +17,9 @@ export default defineConfig([
     },
     {
         files: ["web/**/*.{ts,tsx}"],
-        extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
+        extends: [reactHooks.configs.flat.recommended],
     },
+    // BeyondUI components export helpers next to components, and keep the disable comments their own lint config needs.
+    { files: ["web/**/*.tsx"], ignores: ["web/src/components/beyond/**"], extends: [reactRefresh.configs.vite] },
+    { files: ["web/src/components/beyond/**"], linterOptions: { reportUnusedDisableDirectives: "off" } },
 ])

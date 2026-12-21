@@ -358,6 +358,29 @@
       "note": "Progress tab with a burn-up chart from item dates (burnUp in summary.ts)."
     },
     {
+      "id": "dashboard-like-nest",
+      "section": 2,
+      "title": "Dashboard looks and works like nest's upgo page, on copied BeyondUI components",
+      "phase": "now",
+      "status": "done",
+      "size": "L",
+      "created": "2026-12-21",
+      "updated": "2026-12-21",
+      "note": "web/ is a copy of nest's upgo page on copied BeyondUI components; server.ts serves the same API natively; old dashboard removed"
+    },
+    {
+      "id": "restore-old-features",
+      "section": 2,
+      "title": "Bring back the old dashboard features the nest copy dropped (all but the Tour)",
+      "body": "Clickable related goals, rendered detail files, Alt+Up/Down, right-click menus on goals and sections, copy path, undo for traps, moves and reopening, and the smaller ones.",
+      "phase": "now",
+      "status": "done",
+      "size": "L",
+      "created": "2026-12-21",
+      "updated": "2026-12-21",
+      "note": "Everything but the Tour is back on top of the nest copy: related links, markdown, right-click menus, Alt+Up/Down, undo everywhere, presets, suggestion panel; nest has the goal upgo-view-old-dashboard-features"
+    },
+    {
       "id": "migrate-rest",
       "section": 3,
       "title": "Migrate remaining repos to upgo",

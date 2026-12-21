@@ -1,0 +1,19 @@
+/* Both copies share one cell, so the box keeps the final value's width while it counts. */
+.beyCountUp {
+    display: inline-grid;
+    justify-items: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.beyCountUp > * {
+    grid-area: 1 / 1;
+}
+
+.beyCountUp__value {
+    opacity: 0;
+}
+
+.beyCountUp__count {
+    user-select: none;
+}

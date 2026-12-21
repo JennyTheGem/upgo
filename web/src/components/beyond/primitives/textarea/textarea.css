@@ -1,0 +1,54 @@
+/* Builds on the Input box (input.css). The text stacks above an optional counter row. */
+.beyTextarea {
+    flex-direction: column;
+}
+
+.beyTextarea > .beyInput__control {
+    flex: none;
+    resize: vertical;
+    min-height: calc(var(--bey-rows-min, 3) * 1lh + 2 * var(--padding-sm));
+}
+
+/* Grows with the text. Browsers without field-sizing get the height from a measure in JS. */
+.beyTextarea--grow > .beyInput__control {
+    resize: none;
+    overflow-y: hidden;
+    field-sizing: content;
+}
+
+.beyTextarea--capped > .beyInput__control {
+    max-height: calc(var(--bey-rows-max) * 1lh + 2 * var(--padding-sm));
+    overflow-y: auto;
+}
+
+/* Room for the mark held whenever one can show, so a commit never rewraps the text and grows the box. */
+.beyTextarea--status > .beyInput__control {
+    padding-inline-end: calc(var(--padding-md) * 2 + 1em);
+}
+
+/* The mark sits beside the first line, not the middle of a tall box. */
+.beyTextarea > .beyInput__status {
+    top: calc(var(--padding-sm) + 0.125em);
+    transform: none;
+}
+
+.beyTextarea__count {
+    align-self: flex-end;
+    padding: 0 var(--padding-md) var(--padding-xs);
+    color: var(--color-fg-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-control);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+}
+
+/* Colour only: a heavier weight would widen the digits and shift the counter. */
+.beyTextarea__count[data-full] {
+    color: var(--color-foreground);
+}
+
+@media (forced-colors: active) {
+    .beyTextarea__count {
+        color: CanvasText !important;
+    }
+}

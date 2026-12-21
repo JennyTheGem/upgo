@@ -1,0 +1,782 @@
+/* Button.
+
+   The variables below are the component's real API. Tones and sizes do nothing
+   but set them, so a look this library never anticipated is reachable three
+   ways without fighting specificity:
+
+     :root { --bey-btn-radius: 2px }        every button in the app squares off
+     style={{ "--bey-btn-bg": brand }}      one button
+     .myTone { --bey-btn-bg: ... }          a custom tone, passed as tone="myTone"
+
+   This is also the design system's own rule applied to a component: a theme has
+   to be able to restyle it by overriding :root and nothing else. */
+
+.beyBtn {
+    --bey-btn-bg: transparent;
+    --bey-btn-bg-hover: var(--bey-btn-bg);
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-fg-hover: var(--bey-btn-fg);
+    /* Transparent rather than none, so every tone is the same height in a row. */
+    --bey-btn-border: 1px solid transparent;
+    --bey-btn-border-hover: var(--bey-btn-border);
+    /* The hold sweep and the label over it. A tone sets both together. */
+    --bey-btn-hold-fill: var(--color-hold-fill);
+    --bey-btn-hold-fg: var(--color-foreground);
+    --bey-btn-radius: var(--radius-sm);
+    --bey-btn-pad-x: var(--padding-lg);
+    --bey-btn-pad-y: var(--padding-sm);
+    --bey-btn-gap: var(--gap-sm);
+    --bey-btn-font: var(--text-base);
+    --bey-btn-weight: 500;
+    /* Per size: small text opens up, large text tightens. */
+    --bey-btn-tracking: 0em;
+    --bey-btn-opacity: 1;
+    --bey-btn-icon-size: 1.15em;
+    /* Press depth. Shallow by default: 0.9 suits a 20px glyph, but at 220px wide
+       the same 10% reads as a squash rather than a press. */
+    --bey-btn-press: 0.97;
+    /* Opt-in, so hover motion is a decision a surface makes rather than
+       something every button in the app does at once. --hover-scale-xs and up. */
+    --bey-btn-hover-scale: 1;
+    --bey-btn-min: 0px;
+
+    /* Drops the native button and link styles here, not globally, so the app's
+       own elements are untouched. Must stay first: what follows overrides it. */
+    all: unset;
+    position: relative;
+    /* The pill and the hold fill sit at z-index -1 so they paint above the
+       button's own background and below its label. That only holds inside a
+       stacking context of the button's own. */
+    isolation: isolate;
+    display: inline-flex;
+    flex-direction: row;
+    gap: var(--bey-btn-gap);
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    padding: var(--bey-btn-pad-y) var(--bey-btn-pad-x);
+    min-width: var(--bey-btn-min);
+    min-height: var(--bey-btn-min);
+    border: var(--bey-btn-border);
+    border-radius: var(--bey-btn-radius);
+    background: var(--bey-btn-bg);
+    color: var(--bey-btn-fg);
+    font-size: var(--bey-btn-font);
+    font-weight: var(--bey-btn-weight);
+    letter-spacing: var(--bey-btn-tracking);
+    /* Fixed, so the height is the padding plus one line at every size. */
+    line-height: 1.25;
+    opacity: var(--bey-btn-opacity);
+    text-decoration: none;
+    cursor: pointer;
+    transition-property: background, color, border-color, opacity, transform, box-shadow, text-decoration-color;
+    transition-duration: var(--duration-fast);
+    /* Exponential ease-out: a press releases the way a real object decelerates. */
+    transition-timing-function: var(--ease-out-strong);
+    user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    /* The press itself is the touch feedback, without the grey flash or the double-tap delay. */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+
+    /* Hover moves the colour tokens rather than filtering the element. A filter
+       brightens the label and the glyph along with the surface, and on a light
+       theme it washes the surface out instead of lifting it. Hover-capable
+       pointers only, so a tap never leaves the hover look stuck on. */
+    @media (hover: hover) {
+        &:hover {
+            background: var(--bey-btn-bg-hover);
+            color: var(--bey-btn-fg-hover);
+            border: var(--bey-btn-border-hover);
+            transform: scale(var(--bey-btn-hover-scale));
+        }
+    }
+
+    /* Shows on press-down, on touch as well as with a mouse. */
+    &:active {
+        transform: scale(var(--bey-btn-press));
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+    }
+}
+
+/*---------*/
+/*  Slots  */
+/*---------*/
+/* Glyphs track the text step rather than a fixed pixel size, so an icon stays
+   proportional at every size and under every --ui-density. */
+.beyBtn__icon {
+    /* One cell: the icon and a status glyph stack and cross-fade. */
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    /* One line tall, so an icon-only button is exactly as tall as a text one. */
+    min-height: 1lh;
+
+    > * {
+        grid-area: 1 / 1;
+    }
+
+    img, svg, .icon-mask {
+        width: var(--bey-btn-icon-size);
+        height: var(--bey-btn-icon-size);
+        aspect-ratio: 1 / 1;
+    }
+}
+
+.beyBtn__glyph,
+.beyBtn__mark {
+    display: inline-flex;
+}
+
+.beyBtn__glyph,
+.beyBtn__label,
+.beyBtn__icon,
+.beyBtn__kbd {
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.beyBtn__glyph[data-hidden] {
+    opacity: 0;
+}
+
+.beyBtn__mark {
+    animation: beyBtnMarkIn var(--duration-fast) var(--ease-out-strong);
+}
+
+@keyframes beyBtnMarkIn {
+    from {
+        opacity: 0;
+        transform: scale(.6);
+    }
+}
+
+.beyBtn__external svg {
+    width: .85em;
+    height: .85em;
+    vertical-align: -.05em;
+}
+
+.beyBtn__label {
+    /* A label that outgrows its button truncates rather than reflowing the row. */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The shortcut is a reminder, not part of the button's name: a screen reader
+   announces the action and the user's own key map, not this. */
+.beyBtn__kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    margin-inline-start: auto;
+    padding: 0 var(--padding-xs);
+    border-radius: var(--radius-2xs);
+    background: var(--fill-subtle-hover);
+    font-family: var(--font-mono), monospace;
+    font-size: .7em;
+    letter-spacing: .02em;
+    opacity: .7;
+}
+
+/* A pointer that cannot hover has no keyboard either. */
+@media (pointer: coarse) {
+    .beyBtn__kbd {
+        display: none;
+    }
+}
+
+.beyBtn__badge {
+    position: absolute;
+    top: 0;
+    right: 0; /* physical: the translate pushes toward the top right corner */
+    transform: translate(35%, -35%);
+    min-width: 1.25em;
+    height: 1.25em;
+    padding: 0 .35em;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-strong);
+    color: var(--color-on-accent);
+    font-size: .65em;
+    font-weight: 600;
+    letter-spacing: .02em;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/*---------*/
+/*  Sizes  */
+/*---------*/
+/* Padding comes from the tokens, so every size follows the density setting. */
+/* About 30, 38 and 48px tall at default density, border included. */
+.beyBtn--sm {
+    --bey-btn-pad-y: var(--padding-xs);
+    --bey-btn-pad-x: var(--padding-md);
+    --bey-btn-font: var(--text-control);
+    --bey-btn-gap: var(--gap-xs);
+    --bey-btn-tracking: .01em;
+}
+
+.beyBtn--lg {
+    --bey-btn-pad-y: var(--padding-md);
+    --bey-btn-pad-x: var(--padding-xl);
+    --bey-btn-font: 1.12rem;
+    --bey-btn-gap: var(--gap-md);
+    --bey-btn-tracking: -.01em;
+}
+
+/*----------*/
+/*  Shapes  */
+/*----------*/
+.beyBtn--pill {
+    --bey-btn-radius: var(--radius-pill);
+}
+
+/* Square and circle are icon-only: the size's vertical padding all round and a
+   1:1 box, so they match a text button of the same size. Small targets keep the
+   deeper press, which is where it reads correctly. */
+.beyBtn--square,
+.beyBtn--circle {
+    --bey-btn-pad-x: var(--bey-btn-pad-y);
+    --bey-btn-press: 0.92;
+    aspect-ratio: 1 / 1;
+}
+
+.beyBtn--circle {
+    --bey-btn-radius: var(--radius-circle);
+}
+
+/* A full-width row: nav rails, footer actions. Left-aligned, because a bar's
+   label reads as a list item rather than as a centred action. */
+.beyBtn--bar {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+}
+
+.beyBtn--full {
+    display: flex;
+    width: 100%;
+}
+
+/* Collapsed keeps the icon and sends the label to .sr-only, so a narrow rail is
+   still announced. Centre the glyph, since the row no longer has text to lead. */
+.beyBtn--collapsed {
+    justify-content: center;
+}
+
+/*---------*/
+/*  Tones  */
+/*---------*/
+/* Each tone is nothing but a set of variables, which is what makes tone an open
+   set: a consumer defines a class of their own and passes its name. */
+/* A soft accent tint with a same-hue edge, deepening on hover. Calm enough that
+   several primaries in one view do not shout. */
+.beyBtn--primary {
+    --bey-btn-bg: var(--color-accent);
+    --bey-btn-bg-hover: var(--color-accent-hover);
+    --bey-btn-border: 1px solid color-mix(in srgb, var(--color-accent-solid) 40%, transparent);
+    --bey-btn-border-hover: 1px solid color-mix(in srgb, var(--color-accent-solid) 70%, transparent);
+}
+
+/* A quiet fill with a clear accent edge that firms up on hover. */
+.beyBtn--secondary {
+    --bey-btn-bg: var(--fill-subtle);
+    --bey-btn-bg-hover: var(--fill-subtle-hover);
+    --bey-btn-border: 1px solid color-mix(in srgb, var(--color-accent-solid) 55%, transparent);
+    --bey-btn-border-hover: 1px solid var(--color-accent-solid);
+}
+
+/* Red ink and edge at rest, red fill on hover: an irreversible action reads as
+   one before it is pointed at, without outweighing the button beside it. */
+.beyBtn--danger {
+    --bey-btn-bg: transparent;
+    --bey-btn-bg-hover: var(--color-danger-solid);
+    --bey-btn-fg: var(--color-danger);
+    --bey-btn-fg-hover: var(--color-foreground);
+    --bey-btn-border: 1px solid var(--color-danger);
+    --bey-btn-border-hover: 1px solid var(--color-danger-solid);
+    --bey-btn-hold-fill: var(--color-hold-fill-danger);
+}
+
+/* Beside an input: the input's own fill and edge, so the two read as one row. */
+.beyBtn--field {
+    --bey-btn-bg: var(--fill-subtle);
+    --bey-btn-bg-hover: var(--fill-subtle-hover);
+    --bey-btn-border: 1px solid var(--color-border-subtle);
+}
+
+/* Neutral hover: the accent stays reserved for selection, not for pointing at a row. */
+.beyBtn--ghost {
+    --bey-btn-bg: transparent;
+    --bey-btn-bg-hover: var(--fill-subtle-hover);
+}
+
+/* A nav rail row: dimmed ink at rest, full on hover. The current page
+   (aria-current) gets a tint and weight, so it is not colour alone. */
+.beyBtn--nav {
+    --bey-btn-bg-hover: var(--fill-subtle);
+    --bey-btn-fg: var(--color-fg-secondary);
+    --bey-btn-fg-hover: var(--color-foreground);
+    --bey-btn-font: 0.92rem;
+    --bey-btn-weight: 400;
+    /* A row presses by deepening its tint, not by shrinking. */
+    --bey-btn-press: 1;
+
+    &:active {
+        --bey-btn-bg: var(--fill-subtle-hover);
+        --bey-btn-bg-hover: var(--fill-subtle-hover);
+    }
+}
+
+/* A pressed nav row (a filter toggle) reads like the current page, not an accent fill. */
+.beyBtn--nav[aria-current="page"],
+.beyBtn--nav.beyBtn--active {
+    --bey-btn-bg: var(--fill-subtle-hover);
+    --bey-btn-bg-hover: var(--fill-subtle-hover);
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-weight: 600;
+}
+
+/* Text link. Underlined, so it never relies on colour alone inside a sentence
+   (WCAG 1.4.1). Inline, so a long one wraps with the text around it. Accent ink
+   falls under 4.5:1 on a panel, so the line carries the accent and the ink stays
+   a passing text colour. */
+.beyBtn--link {
+    --bey-btn-bg: transparent;
+    --bey-btn-border: none;
+    --bey-btn-fg: var(--color-fg-secondary);
+    --bey-btn-fg-hover: var(--color-foreground);
+    --bey-btn-pad-x: 0;
+    --bey-btn-pad-y: 0;
+    --bey-btn-press: 1;
+    --bey-btn-radius: var(--radius-2xs);
+    display: inline;
+    /* Sits in a sentence, so it takes the sentence's line height. */
+    line-height: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    text-decoration-color: var(--color-accent-solid);
+
+    &:hover {
+        text-decoration-color: currentColor;
+        text-decoration-thickness: 2px;
+    }
+
+    /* An outline follows each line of a wrapped link, a box-shadow would not. */
+    &:focus-visible {
+        box-shadow: none;
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 2px;
+    }
+
+    > * + * {
+        margin-inline-start: var(--gap-xs);
+    }
+
+    .beyBtn__label {
+        white-space: normal;
+        overflow: visible;
+    }
+}
+
+/* After the tones so it wins. The edge stays, transparent, so a borderless
+   button lines up with its neighbours; forced colours draw it back in. A link
+   has no edge to drop. */
+.beyBtn--borderless:not(.beyBtn--link) {
+    --bey-btn-border: 1px solid transparent;
+    --bey-btn-border-hover: 1px solid transparent;
+}
+
+/*-------------*/
+/*  Skip link  */
+/*-------------*/
+/* Off screen, not display: none, so it stays first in the tab order and slides
+   in on focus above everything else on the page. */
+.beyBtn--skip {
+    --bey-skip-top: max(var(--padding-md), var(--safe-top));
+    --bey-btn-bg: var(--color-accent-strong);
+    --bey-btn-bg-hover: var(--color-accent-strong);
+    --bey-btn-fg: var(--color-on-accent);
+    --bey-btn-fg-hover: var(--color-on-accent);
+    /* Transparent, so forced colours draw the edge back in. */
+    --bey-btn-border: 1px solid transparent;
+    --bey-btn-border-hover: 1px solid transparent;
+    --bey-btn-press: 1;
+    position: fixed;
+    top: var(--bey-skip-top);
+    inset-inline-start: max(var(--padding-md), var(--safe-left));
+    z-index: var(--z-overlay);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    transform: translateY(calc(-100% - var(--bey-skip-top) - var(--padding-md)));
+
+    &:focus-visible {
+        transform: none;
+    }
+}
+
+/*----------------*/
+/*  Split button  */
+/*----------------*/
+/* The action and its chevron share one edge. The menu anchors to the pair. */
+.beyBtnSplit {
+    display: inline-flex;
+    isolation: isolate;
+}
+
+.beyBtnSplit--full {
+    display: flex;
+    width: 100%;
+
+    > .beyBtn:first-child {
+        flex: 1;
+    }
+}
+
+.beyBtnSplit > .beyBtn:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.beyBtnSplit > .beyBtnSplit__chevron {
+    margin-inline-start: -1px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+
+    /* A divider that shows even when neither half draws an edge. */
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 25%;
+        inset-inline-start: -1px;
+        border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    }
+}
+
+.beyBtnSplit--pill > .beyBtnSplit__chevron {
+    --bey-btn-radius: var(--radius-pill);
+}
+
+/* The focused or hovered half paints over its neighbour's edge. */
+.beyBtnSplit > .beyBtn:hover,
+.beyBtnSplit > .beyBtn:focus-visible {
+    z-index: 1;
+}
+
+/* Soft disabled (focusableWhenDisabled) keeps pointer events, so hover and press stay flat. */
+.beyBtn.deactive {
+    --bey-btn-bg-hover: var(--bey-btn-bg);
+    --bey-btn-fg-hover: var(--bey-btn-fg);
+    --bey-btn-border-hover: var(--bey-btn-border);
+    --bey-btn-hover-scale: 1;
+    --bey-btn-press: 1;
+}
+
+/*----------*/
+/*  States  */
+/*----------*/
+/* Selected, whether that came from a Group or from `pressed`. The accent means
+   selection everywhere in the system, so it is the same fill in both cases. */
+.beyBtn--active {
+    --bey-btn-bg: var(--color-accent);
+    --bey-btn-bg-hover: var(--color-accent-hover);
+    --bey-btn-opacity: 1;
+}
+
+.beyBtn--ghost.beyBtn--active,
+.beyBtn--link.beyBtn--active {
+    --bey-btn-bg: transparent;
+    --bey-btn-bg-hover: var(--fill-subtle-hover);
+    --bey-btn-fg: var(--color-accent-text);
+    --bey-btn-fg-hover: var(--color-accent-text);
+}
+
+/*----------*/
+/*  Status  */
+/*----------*/
+/* The outcome is carried by a glyph and a ring, never by colour alone: a red
+   fill and a green fill are the same fill to a third of colour-blind men. The
+   label keeps its colour: red text on the accent fill is below 4.5:1. */
+.beyBtn[data-bey-status="success"],
+.beyBtn[data-bey-status="error"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status);
+}
+
+/* Focus stays visible outside the status ring rather than being replaced by it. */
+.beyBtn[data-bey-status="success"]:focus-visible,
+.beyBtn[data-bey-status="error"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+/* The glyph is sized like an icon, and takes the status colour rather than the
+   label's, so the outcome reads before the words do. */
+.beyBtn__mark > svg {
+    fill: currentColor;
+}
+
+.beyBtn[data-bey-status="success"] .beyBtn__mark > svg,
+.beyBtn[data-bey-status="error"] .beyBtn__mark > svg {
+    color: var(--bey-status);
+}
+
+.beyBtn__spinnerOverlay svg {
+    width: var(--bey-btn-icon-size);
+    height: var(--bey-btn-icon-size);
+}
+
+/*-----------*/
+/*  Pending  */
+/*-----------*/
+/* The box never changes size while work is in flight. With an icon the spinner
+   takes its slot; without one it centres over the content, which fades. Either
+   way nothing below the button moves. */
+.beyBtn--pending {
+    cursor: progress;
+}
+
+.beyBtn .beySpinner {
+    width: var(--bey-btn-icon-size);
+    height: var(--bey-btn-icon-size);
+}
+
+.beyBtn__spinnerOverlay {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.beyBtn--pendingOverlay .beyBtn__icon,
+.beyBtn--pendingOverlay .beyBtn__label,
+.beyBtn--pendingOverlay .beyBtn__kbd {
+    opacity: 0;
+}
+
+/*-------------------*/
+/*  Hold to confirm  */
+/*-------------------*/
+/* The fill is a progress readout, not an effect: it says how much longer, and it
+   retreats when the press is abandoned rather than snapping off.
+
+   Two elements rather than one: the wrapper carries the radius and clips, and
+   the inner rectangle grows on transform. Animating width would relayout the
+   button's contents on every frame of the hold, and scaling a rounded rectangle
+   directly would stretch its corners as it travelled. */
+.beyBtn__hold {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.beyBtn__hold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--bey-btn-hold-fill);
+    transform: scaleX(0);
+    transform-origin: var(--bey-btn-hold-origin, left);
+    transition: transform var(--duration-fast) var(--ease-out-strong);
+}
+
+.beyBtn--holdVertical .beyBtn__hold::after {
+    transform: scaleY(0);
+}
+
+.beyBtn--holding .beyBtn__hold::after {
+    transform: scaleX(1);
+    transition: transform var(--bey-btn-hold-duration) linear;
+}
+
+.beyBtn--holdVertical.beyBtn--holding .beyBtn__hold::after {
+    transform: scaleY(1);
+}
+
+/* The press keeps the pointer inside the button, so the tone's hover fill is up
+   the whole time. On `danger` that meant a red sweep travelling across solid
+   red, which is no sweep at all. The button holds its resting ground while the
+   fill is the only thing that moves. */
+.beyBtn--holding,
+.beyBtn--armed {
+    --bey-btn-bg-hover: var(--bey-btn-bg);
+    /* A keyboard hold has no hover, so the label takes the sweep's ink, or
+       danger's red label would vanish into its red sweep. */
+    --bey-btn-fg: var(--bey-btn-hold-fg);
+    --bey-btn-fg-hover: var(--bey-btn-hold-fg);
+}
+
+/*-------------------------*/
+/*  Two-step and cooldown  */
+/*-------------------------*/
+/* Armed, the hold fill starts full and drains over the window: how long is
+   left to confirm, read the same way as how long is left to hold. */
+.beyBtn--armed .beyBtn__hold::after {
+    animation: beyBtnDrain var(--bey-btn-arm-duration) linear forwards;
+}
+
+@keyframes beyBtnDrain {
+    from {
+        transform: scaleX(1);
+    }
+}
+
+/* Every label the button can show in one cell, sized to the widest. */
+.beyBtn__swap {
+    display: inline-grid;
+    justify-items: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.beyBtn--bar .beyBtn__swap {
+    justify-items: start;
+}
+
+.beyBtn__swap > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    /* Visibility is discrete: it stays visible for the whole fade either way. */
+    transition: opacity var(--duration-fast) var(--ease-out), visibility var(--duration-fast);
+}
+
+.beyBtn__swap > [data-shown] {
+    opacity: 1;
+    visibility: visible;
+}
+
+/*----------------*/
+/*  Every device  */
+/*----------------*/
+/* A coarse pointer gets a 44px target regardless of tone or size, on the base
+   rule rather than on the small variants. */
+@media (pointer: coarse) {
+    .beyBtn {
+        --bey-btn-min: 44px;
+    }
+
+    /* A text link sits inline in a sentence; growing it would break the line box,
+       for the same reason a native <a> is not grown. */
+    .beyBtn--link {
+        --bey-btn-min: 0px;
+    }
+}
+
+/* The press, the hover lift, the skip link's slide and the glyph pop all travel,
+   so they go instant. Colours and the icon cross-fade keep a brief fade. The
+   focus ring and the hold fill are untouched: both are information. */
+html[data-reduce-motion] .beyBtn {
+    transition: background var(--duration-reduced), color var(--duration-reduced), border-color var(--duration-reduced), text-decoration-color var(--duration-reduced);
+}
+
+html[data-reduce-motion] .beyBtn:hover,
+html[data-reduce-motion] .beyBtn:active {
+    transform: none;
+}
+
+html[data-reduce-motion] .beyBtn__glyph,
+html[data-reduce-motion] .beyBtn__label,
+html[data-reduce-motion] .beyBtn__icon,
+html[data-reduce-motion] .beyBtn__kbd,
+html[data-reduce-motion] .beyBtn__swap > * {
+    transition: opacity var(--duration-reduced);
+}
+
+html[data-reduce-motion] .beyBtn__mark {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyBtn {
+        transition: background var(--duration-reduced), color var(--duration-reduced), border-color var(--duration-reduced), text-decoration-color var(--duration-reduced);
+    }
+
+    html:not([data-full-motion]) .beyBtn:hover,
+    html:not([data-full-motion]) .beyBtn:active {
+        transform: none;
+    }
+
+    html:not([data-full-motion]) .beyBtn__glyph,
+    html:not([data-full-motion]) .beyBtn__label,
+    html:not([data-full-motion]) .beyBtn__icon,
+    html:not([data-full-motion]) .beyBtn__kbd,
+    html:not([data-full-motion]) .beyBtn__swap > * {
+        transition: opacity var(--duration-reduced);
+    }
+
+    html:not([data-full-motion]) .beyBtn__mark {
+        animation: none;
+    }
+}
+
+/* Forced colours strip backgrounds, so selection would become invisible.
+   Restate it with system colours. */
+@media (forced-colors: active) {
+    /* box-shadow is dropped here, so the status ring becomes an outline. */
+    .beyBtn[data-bey-status="success"],
+    .beyBtn[data-bey-status="error"] {
+        outline: 2px solid CanvasText !important;
+        outline-offset: 2px;
+    }
+
+    /* The status outline outranks the global focus outline, so restate focus. */
+    .beyBtn[data-bey-status]:focus-visible {
+        outline-color: Highlight !important;
+    }
+
+    .beyBtn--active {
+        background: Highlight !important;
+        color: HighlightText !important;
+        border: 1px solid CanvasText !important;
+        --color-icon: HighlightText !important;
+    }
+
+    /* Forced colours draw text on a Canvas backplate, which hides HighlightText ink. */
+    .beyBtn--active :is(.beyBtn__label, .beyBtn__kbd) {
+        forced-color-adjust: none;
+    }
+
+    .beyBtn--nav[aria-current="page"] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+
+    .beyBtn__badge {
+        forced-color-adjust: none;
+        background: Highlight !important;
+        color: HighlightText !important;
+    }
+
+    .beyBtn__hold::after {
+        background: Highlight !important;
+        opacity: 1 !important;
+    }
+}
+
+/* Image icons are filtered to the system theme's text colour, which Highlight inverts. */
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .beyBtn--active .icon-img {
+        filter: brightness(0) !important;
+    }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+    .beyBtn--active .icon-img {
+        filter: brightness(100) !important;
+    }
+}

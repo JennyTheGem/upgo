@@ -1,0 +1,5 @@
+/* Error state: the empty state layout with the danger tone on its tile. */
+
+.beyErrorState {
+    --bey-empty-tone: var(--color-danger);
+}

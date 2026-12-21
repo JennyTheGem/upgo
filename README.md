@@ -23,20 +23,20 @@ Then `upgo help`. The agent skill ships in the package: copy `$(npm root -g)/@up
 
 On Windows, `upgo config tray on` makes `upgo ui` run hidden with a tray icon instead of a console window: click it to open the dashboard, right-click for Quit. `upgo ui --tray` / `--no-tray` overrides it once. Settings live in `~/.upgo/settings.json`.
 
-- **Projects**: pick one in the left sidebar. Every registered project shows with its open count; finished ones sit in their own Finished list below.
-- **Tour**: full cards for favorites and projects with now items (counts, setlist, a small bar strip of done items per week over the last 8 weeks), one row per idle project with its first next item, one strip for finished projects, then recently done.
-- **Favorites**: star a project in its header (or its right-click menu) to keep it on top of the list and always a full card in the Tour (saved in this browser).
-- **Project menu**: right-click a project in the sidebar or the Tour to open it, favorite it, copy its now items or path, or remove it.
-- **Filters** (inside the project): search (id, title, body, pointers), Phase, Status, Section, Size, Scope. Done and dropped items stay hidden until **Show done/dropped** is on. **Clear filters** resets.
-- **Read**: click an item's title to expand its body, pointers and related refs; a button loads its detail file.
-- **Change**: right-click a row or use its ⋮ menu: edit, phase, status, done (optional note), drop (asks a reason, with presets), reopen, move up/down, copy, copy as prompt, delete.
-- **Working on**: an item an agent marked with `upgo start` shows a filled **working on** chip (and the same label in the Tour setlist). Its menu has **Stop working on it** for a mark nobody cleared. A mark nobody renews with another `upgo start` expires after 12 hours, so a crashed agent does not hold an item forever.
-- **Reorder**: drag a row by its handle, also into another section; dropping on a section header puts it at the end. Keyboard: Alt+Up / Alt+Down.
-- **Sections**: **Add section** in the header; a section's ⋮ menu renames, moves, adds an item to it or deletes it (only when it holds no items at all). A section with no open items shows as closed.
-- **Copy for an agent**: tick items (shift-click for a range), press **Copy** in the bar at the bottom, paste into Claude. It gets `id: title` plus the body and reads the rest itself with `upgo show <id>`. **Copy as** (and **Copy as prompt** in a row's menu) puts a line on top that tells the agent what to do: **Implement**, **Review** or **Plan**.
-- **Traps**: the Traps panel above the goals adds, edits and deletes traps (edit and delete have an Undo).
-- **Progress**: the project's **Progress** tab draws a burn-up chart, done versus total over time, built from item dates (an item joins on its created date, leaves when dropped, maybes only count once done). Hover or arrow keys show the numbers for a day.
-- **Suggestions**: ask an agent for ideas and it adds them with `upgo suggestion add`, with the section and size it would pick. `add` refuses an idea that repeats a goal (open, done or dropped) or another suggestion unless `--force`. They show in the project's **Suggestions** tab (next to **Goals**), grouped by section like the goals screen (no section last) or, with **Newest**, newest first in batches (Today, Yesterday, This week, This month, Older; remembered), as rows like goal rows: click to expand (body and related chips), a size chip, and four buttons on each row: **Add to goals** (opens a filled-in Add item form, saved ones disappear; Shift+click skips the form and adds it to Later in its hinted section), **Copy** (for an agent), **Drop** (saved as a dropped goal with your reason, pick a preset like Out of scope or type one, so agents never suggest it again) and **Delete** (just removes it). Drop, Delete and Shift+add show an **Undo** toast. A suggestion that repeats a dropped goal shows that goal and its reason right on the row. Tick several for the same actions in the bottom bar.
+- **Projects**: pick one on the left. Every registered project shows its open count and a done bar; finished ones sit in their own **Finished** list below, and one that cannot be read shows why. Drag the divider to resize the list.
+- **All projects**: totals, open goals by phase, everything in progress, and a sortable table of all projects.
+- **Project menu**: right-click a project to open it, favorite it (kept on top, saved in this browser; the star in its header does the same), copy its now goals for an agent or its path, rename or unregister it.
+- **Project page**: name, purpose (click it to edit), the **Now** list (with nothing in it, the first next goals and a button to move them up) and progress by phase, then the tabs **Goals**, **Suggestions**, **Map** and **Progress**.
+- **Filters**: search (id, title, body, note, pointers), Phase, Status, Section, Size, Scope. Done, dropped and archived goals stay hidden until **Show done and dropped** is on.
+- **Read**: click a goal's title to open a panel with its body, note, pointers, related goals, dates and detail file, with Markdown rendered. A related goal is a link, also into another project.
+- **Change**: right-click a goal or use its menu: edit, start or stop, done (with a note if you like), drop (asks a reason, with presets), reopen, phase, status, copy, move and delete. Done, drop, reopen, delete, moves and phase or status changes show an **Undo**.
+- **In progress**: a goal an agent marked with `upgo start`. A mark nobody renews with another `upgo start` expires after 12 hours, so a crashed agent does not hold a goal forever.
+- **Reorder**: drag a goal by its handle, also into another section. Keyboard: Alt+Up / Alt+Down moves the focused goal one step; or Space on a row picks it up, arrows move it, Space drops it, Escape cancels.
+- **Sections and traps**: add, rename, move and delete sections (right-click works too), and add, edit or delete traps (edit and delete have an **Undo**), on the Goals tab.
+- **Copy for an agent**: tick goals (shift-click for a range), press **Copy for agent** in the bar, paste into Claude. It gets `id: title` plus the body and reads the rest itself with `upgo show <id>`. **Copy as prompt** puts a line on top that tells the agent what to do: **Implement**, **Review** or **Plan**.
+- **Suggestions**: ask an agent for ideas and it adds them with `upgo suggestion add`, with the section and size it would pick. `add` refuses an idea that repeats a goal (open, done or dropped) or another suggestion unless `--force`. Sort them by section or newest first and click a title to read one in full; one that repeats a dropped goal shows that goal and its reason. Promote it straight into a phase or through a filled-in goal form, copy it for an agent, drop it (saved as a dropped goal with your reason, so agents never suggest it again) or delete it, one at a time or several at once. Promote, drop and delete show an **Undo**.
+- **Map**: open goals gathered around their section, with a line between related ones.
+- **Progress**: goals done against all goals over time (open maybes left out), and a calendar of goals done per day.
 - **Live**: when an agent changes a `goals.json` or `suggestions.json`, the page updates by itself.
 
 ## Working with agents
@@ -103,14 +103,14 @@ Outside the projects: `~/.upgo/registry.json` (which projects exist; `UPGO_REGIS
 - **A write waits or says the file is locked**: another write holds `goals.json.lock`. A lock older than 10s is taken over automatically.
 - **Dashboard says it is not built**: `npm run build` here.
 - **This folder moved, or upgo was reinstalled somewhere else**: the installed hooks point at the old path and fail. Run `upgo init` again in each project.
-- **Remove a project from the dashboard**: right-click it, Remove, or `upgo forget <id>`. Its files stay where they are.
+- **Remove a project from the dashboard**: right-click it, Unregister, or `upgo forget <id>`. Its files stay where they are.
 - **Rename a project**: Rename in its right-click menu, or `upgo rename <id> <new-id>`. Refs to it from other registered projects follow; the folder stays put.
 
 ## Pieces
 
 - `src/core/`: zod schema, store (lock + atomic writes), mutations, ops, rules, checks, md renderer, importer.
 - `cli.ts`: the CLI. `server.ts`: REST + SSE for the dashboard, 127.0.0.1 only.
-- `web/`: React dashboard (Velora design system), virtualized item list.
+- `web/`: React dashboard on copied-in BeyondUI components (`web/src/components/beyond`), the same look as nest's upgo page. `npm run icons` downloads icons new code names into `web/src/icons`.
 - `goals.schema.json`: generated by `npm run schema`, gives VS Code autocomplete through `$schema`.
 - `skill/SKILL.md`: the agent skill.
 - `claude-mod/`: Claude Code mod, `/goals` opens a side pane with the open goals of every phase and the done progress, grouped by section (headers fold), with a search box over id, title, body and note and a "Next up" button like `upgo next`. Click a goal to put it in the prompt, or its arrow to show body, note and files. The goal this chat started with `upgo start` shows on top, tagged `[HERE]`; the `statusLine` setting (in `/config`) also puts it in the status line. Install it with `claude plugin marketplace add <path to upgo>` then `/plugin install upgo-goals@upgo`; while developing, `claude --plugin-dir claude-mod` loads it with hot reload.

@@ -1,30 +1,26 @@
 import http from "node:http"
 import { existsSync, readFileSync, statSync, watch, type FSWatcher } from "node:fs"
-import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path"
+import { basename, dirname, extname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { z } from "zod"
-import { ARCHIVE, tryArchive } from "./src/core/archive.ts"
-import { applyOp, opSchema } from "./src/core/ops.ts"
+import type { UpgoForgetResponse, UpgoRenameResponse } from "./src/core/api.ts"
+import { ARCHIVE } from "./src/core/archive.ts"
+import { applyOp, opSchema, restoreSchema } from "./src/core/ops.ts"
+import { findProject, getProject, inside, listProjects, readDetail } from "./src/core/projects.ts"
 import { forget, readRegistry, registryPath, UPGO_DIR, type Entry } from "./src/core/registry.ts"
 import { renameProject } from "./src/core/rename.ts"
-import { formatIssues, PHASES, slug, suggestionSchema } from "./src/core/schema.ts"
-import { summarize } from "./src/core/summary.ts"
-import { GOALS, readGoals, updateGoals } from "./src/core/store.ts"
-import { removeSuggestions, restoreSuggestions, SUGGESTIONS, trySuggestions, updateSuggestions } from "./src/core/suggestions.ts"
+import { formatIssues, slug } from "./src/core/schema.ts"
+import { GOALS } from "./src/core/store.ts"
+import { restoreSuggestions, SUGGESTIONS, updateSuggestions } from "./src/core/suggestions.ts"
 import { today, UpgoError } from "./src/core/util.ts"
 
 export type ServerOptions = { port?: number; staticDir?: string; dev?: boolean }
 export type RunningServer = { url: string; port: number; close: () => Promise<void> }
 
 const HOST = "127.0.0.1"
-const EMPTY_PHASES = Object.fromEntries(PHASES.map((p) => [p, 0]))
 const DEV_PORT = 5173
 const MAX_BODY = 1_000_000
 const WATCHED = [GOALS, SUGGESTIONS, ARCHIVE]
-const suggestionsBody = z.union([
-    z.strictObject({ dismiss: z.array(slug).min(1) }),
-    z.strictObject({ restore: z.array(z.strictObject({ at: z.number().int().nonnegative(), suggestion: suggestionSchema })).min(1) }),
-])
 const renameBody = z.strictObject({ to: slug })
 const TYPES: Record<string, string> = {
     ".html": "text/html; charset=utf-8",
@@ -42,17 +38,18 @@ const SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",
 }
 
-const inside = (root: string, path: string) => {
-    const rel = relative(root, path)
-    return rel !== "" && !isAbsolute(rel) && rel.split(sep)[0] !== ".."
-}
-
 function send(res: http.ServerResponse, status: number, body: unknown): void {
     res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...SECURITY_HEADERS })
     res.end(JSON.stringify(body))
 }
 
 const fail = (res: http.ServerResponse, status: number, error: string, details?: string[]) => send(res, status, details?.length ? { error, details } : { error })
+
+function check<T>(schema: z.ZodType<T>, body: unknown, what: string): T {
+    const r = schema.safeParse(body)
+    if (!r.success) throw new UpgoError(`invalid ${what}`, formatIssues(r.error))
+    return r.data
+}
 
 function readBody(req: http.IncomingMessage): Promise<string> {
     return new Promise((ok, no) => {
@@ -63,7 +60,7 @@ function readBody(req: http.IncomingMessage): Promise<string> {
             size += c.length
             if (size <= MAX_BODY) chunks.push(c)
         })
-        req.on("end", () => (size > MAX_BODY ? no(new UpgoError("request body too large")) : ok(Buffer.concat(chunks).toString("utf8"))))
+        req.on("end", () => (size > MAX_BODY ? no(new UpgoError("request body too large", [], 413)) : ok(Buffer.concat(chunks).toString("utf8"))))
         req.on("error", no)
     })
 }
@@ -80,13 +77,25 @@ export async function startServer(opts: ServerOptions = {}): Promise<RunningServ
     const dev = opts.dev ?? process.env.UPGO_DEV === "1"
     const authorities = () => (dev ? [port, DEV_PORT] : [port]).flatMap((p) => [`127.0.0.1:${p}`, `localhost:${p}`])
 
+    const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
     const broadcast = (event: string, data: unknown) => {
-        for (const res of clients) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+        const text = sse(event, data)
+        for (const res of clients) res.write(text)
     }
     const debounce = (key: string, fn: () => void) => {
         clearTimeout(timers.get(key))
         timers.set(key, setTimeout(fn, 100))
     }
+
+    const pushProjects = () =>
+        debounce("projects", () => {
+            if (!clients.size) return
+            try {
+                broadcast("projects", listProjects())
+            } catch {
+                // A broken registry shows as an error on the next GET.
+            }
+        })
 
     const syncWatchers = () => {
         let entries: Entry[]
@@ -106,7 +115,9 @@ export async function startServer(opts: ServerOptions = {}): Promise<RunningServ
             if (watchers.has(id) || !existsSync(path)) continue
             try {
                 const w = watch(path, (_event, filename) => {
-                    if (filename && WATCHED.includes(basename(filename.toString()))) debounce(`p:${id}`, () => broadcast("project", { id }))
+                    if (!filename || !WATCHED.includes(basename(filename.toString()))) return
+                    debounce(`p:${id}`, () => broadcast("project", { id }))
+                    pushProjects()
                 })
                 w.on("error", () => watchers.delete(id))
                 watchers.set(id, w)
@@ -122,14 +133,13 @@ export async function startServer(opts: ServerOptions = {}): Promise<RunningServ
               if (filename && basename(filename.toString()) === basename(regFile)) {
                   debounce("registry", () => {
                       syncWatchers()
-                      broadcast("projects", {})
+                      pushProjects()
                   })
               }
           })
         : null
     syncWatchers()
 
-    const entryFor = (id: string) => readRegistry().find((e) => e.id === id)
     // Writes need our header and, when the browser sends one, our own origin.
     const refusal = (req: http.IncomingMessage) => {
         if (req.headers["x-upgo"] !== "1") return "missing X-Upgo header"
@@ -141,73 +151,53 @@ export async function startServer(opts: ServerOptions = {}): Promise<RunningServ
         const method = req.method ?? "GET"
 
         if (method === "GET" && parts.length === 1 && parts[0] === "events") {
+            const projects = listProjects()
             res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive", ...SECURITY_HEADERS })
-            res.write(": connected\n\n")
+            res.write(sse("projects", projects))
             clients.add(res)
             req.on("close", () => clients.delete(res))
             return
         }
 
-        if (method === "GET" && parts.length === 1 && parts[0] === "projects") {
-            const projects = readRegistry().map((e) => {
-                try {
-                    return { id: e.id, path: e.path, ...summarize(readGoals(e.path), tryArchive(e.path).archived) }
-                } catch (err) {
-                    return { id: e.id, path: e.path, open: 0, done: 0, dropped: 0, percent: 0, phases: EMPTY_PHASES, now: [], next: [], recent: [], error: (err as Error).message }
-                }
-            })
-            return send(res, 200, { projects })
-        }
+        if (method === "GET" && parts.length === 1 && parts[0] === "projects") return send(res, 200, listProjects())
 
         if (parts[0] !== "projects" || !parts[1]) return fail(res, 404, "not found")
-        const entry = entryFor(parts[1])
-        if (!entry) return fail(res, 404, `no registered project \`${parts[1]}\``)
+        const { id } = findProject(parts[1])
 
-        if (method === "GET" && parts.length === 2) return send(res, 200, { id: entry.id, path: entry.path, file: readGoals(entry.path), archived: tryArchive(entry.path).archived, ...trySuggestions(entry.path) })
-
-        if (method === "GET" && parts.length === 4 && parts[2] === "detail") {
-            const item = readGoals(entry.path).items.find((i) => i.id === parts[3])
-            if (!item?.detail) return fail(res, 404, "this item has no detail file")
-            const path = resolve(entry.path, item.detail)
-            if (!inside(entry.path, path) || extname(path).toLowerCase() !== ".md") return fail(res, 403, "detail files must be .md files inside the project")
-            if (!existsSync(path)) return fail(res, 404, `${item.detail} does not exist`)
-            return send(res, 200, { path: item.detail, text: readFileSync(path, "utf8") })
-        }
+        if (method === "GET" && parts.length === 2) return send(res, 200, getProject(id))
+        if (method === "GET" && parts.length === 4 && parts[2] === "detail") return send(res, 200, readDetail(id, parts[3]))
 
         if (method === "DELETE" && parts.length === 2) {
             const refused = refusal(req)
             if (refused) return fail(res, 403, refused)
-            await forget(entry.id)
-            return send(res, 200, { id: entry.id })
+            await forget(id)
+            return send(res, 200, { id } satisfies UpgoForgetResponse)
         }
 
-        if (method === "POST" && parts.length === 3 && ["ops", "suggestions", "rename"].includes(parts[2])) {
+        const action = parts.slice(2).join("/")
+        if (method === "POST" && ["ops", "rename", "suggestions/restore"].includes(action)) {
             const refused = refusal(req)
             if (refused) return fail(res, 403, refused)
             if (!req.headers["content-type"]?.startsWith("application/json")) return fail(res, 415, "expected application/json")
+            const raw = await readBody(req)
             let body: unknown
             try {
-                body = JSON.parse(await readBody(req))
-            } catch (e) {
-                return fail(res, e instanceof UpgoError ? 413 : 400, e instanceof UpgoError ? e.message : "body is not valid JSON")
+                body = JSON.parse(raw)
+            } catch {
+                return fail(res, 400, "body is not valid JSON")
             }
-            if (parts[2] === "suggestions") {
-                const asked = suggestionsBody.safeParse(body)
-                if (!asked.success) return fail(res, 400, "invalid request", formatIssues(asked.error))
-                const a = asked.data
-                const suggestions = await updateSuggestions(entry.path, (list) => ("dismiss" in a ? removeSuggestions(list, a.dismiss) : restoreSuggestions(list, a.restore)))
-                return send(res, 200, { suggestions })
+            if (action === "rename") {
+                const { to } = check(renameBody, body, "request")
+                return send(res, 200, { id: to, ...(await renameProject(id, to)) } satisfies UpgoRenameResponse)
             }
-            if (parts[2] === "rename") {
-                const asked = renameBody.safeParse(body)
-                if (!asked.success) return fail(res, 400, "invalid request", formatIssues(asked.error))
-                const { failed } = await renameProject(entry.id, asked.data.to)
-                return send(res, 200, { id: asked.data.to, failed })
+            // The project may have been renamed or dropped while the body came in.
+            const { path } = findProject(id)
+            if (action === "ops") await applyOp(path, check(opSchema, body, "operation"), today())
+            else {
+                const { restore } = check(restoreSchema, body, "request")
+                await updateSuggestions(path, (list) => restoreSuggestions(list, restore))
             }
-            const op = opSchema.safeParse(body)
-            if (!op.success) return fail(res, 400, "invalid operation", formatIssues(op.error))
-            const file = await updateGoals(entry.path, (f) => applyOp(f, op.data, today()))
-            return send(res, 200, { file })
+            return send(res, 200, getProject(id))
         }
 
         return fail(res, ["GET", "POST", "DELETE"].includes(method) ? 404 : 405, "not found")
@@ -240,7 +230,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<RunningServ
             } else serveStatic(req, res, pathname)
         } catch (e) {
             if (res.headersSent) return void res.end()
-            if (e instanceof UpgoError) return fail(res, 400, e.message.split("\n")[0], e.details)
+            if (e instanceof UpgoError) return fail(res, e.status, e.message.split("\n")[0].replace(/:$/, ""), e.details)
             fail(res, 500, (e as Error).message)
         }
     })

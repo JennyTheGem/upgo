@@ -1,0 +1,86 @@
+/* The highlight repeats every --bey-skeleton-period and moves by one period in
+   absolute units, so every shape sweeps at the same speed whatever its width.
+   Moved by transform, so it never repaints. */
+@keyframes beySkeletonSweep {
+    from { transform: translateX(calc(-1 * var(--bey-skeleton-period))); }
+}
+
+.beySkeleton {
+    --bey-skeleton-period: 40rem;
+
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: var(--fill-subtle-hover);
+
+    /* Anchored left in every direction, so it covers the box even where :dir() and direction disagree. */
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0; /* physical: see above */
+        width: calc(100% + var(--bey-skeleton-period));
+        background: linear-gradient(90deg,
+            transparent 25%,
+            color-mix(in srgb, var(--color-foreground) 8%, transparent) 50%,
+            transparent 75%) 0 0 / var(--bey-skeleton-period) 100% repeat-x;
+        animation: beySkeletonSweep calc(var(--duration-very-slow) * 3) linear infinite;
+    }
+}
+
+/* Sweeps the way the line reads. */
+.beySkeleton:dir(rtl)::after {
+    animation-direction: reverse;
+}
+
+.beySkeleton--block {
+    width: 100%;
+    height: 4rem;
+}
+
+/* One line of the surrounding type: the rest of its line height is left as space. */
+.beySkeleton--text {
+    width: 100%;
+    height: 0.8em;
+    margin-block: calc((1lh - 0.8em) / 2);
+    border-radius: var(--radius-xs);
+}
+
+/* A paragraph: the last line stops short, like real text. */
+.beySkeletonLines {
+    --bey-skeleton-last-line: 60%;
+
+    display: block;
+
+    & > .beySkeleton:last-child {
+        width: var(--bey-skeleton-last-line);
+    }
+}
+
+.beySkeleton--circle {
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-circle);
+}
+
+/* The shimmer travels, so it stops and the plain fill stays. */
+html[data-reduce-motion] .beySkeleton::after {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beySkeleton::after {
+        animation: none;
+    }
+}
+
+/* Forced colours strip the fill, so the shape is outlined instead. */
+@media (forced-colors: active) {
+    .beySkeleton {
+        border: 1px solid GrayText;
+    }
+
+    .beySkeleton::after {
+        display: none;
+    }
+}

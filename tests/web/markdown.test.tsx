@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render } from "@testing-library/react"
-import Markdown from "../../web/src/goals/Markdown.tsx"
+import "./dom"
+import { Markdown } from "../../web/src/upgo/Markdown"
 
 it("renders blocks and inline markdown, keeps raw HTML as text and drops unsafe links", () => {
     const text = [

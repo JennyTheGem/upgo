@@ -1,0 +1,137 @@
+/* Inline in a sentence: it keeps the line's font size and height, and only paints a soft chip. */
+.beyCopyText {
+    --bey-copy-glyph: var(--color-fg-secondary);
+
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--gap-xs);
+    max-width: 100%;
+    margin: 0;
+    padding: 0 var(--padding-xs);
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: var(--fill-subtle);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+    }
+
+    /* Darkens on press. */
+    &:active:not(:disabled) {
+        background: var(--fill-strong);
+    }
+}
+
+@media (hover: hover) {
+    .beyCopyText:hover:not(:disabled) {
+        --bey-copy-glyph: var(--color-foreground);
+        background: var(--fill-subtle-hover);
+    }
+}
+
+.beyCopyText--mono .beyCopyText__value {
+    font-family: var(--font-mono), monospace;
+}
+
+/* One cell the size of the text, so a check or an alert never resizes the chip. */
+.beyCopyText__glyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    align-self: center;
+    width: 0.9em;
+    height: 0.9em;
+    color: var(--bey-copy-glyph);
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+.beyCopyText__mark {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    animation: beyCopyMarkIn var(--duration-fast) var(--ease-out-strong);
+}
+
+.beyCopyText__mark svg {
+    width: 0.9em;
+    height: 0.9em;
+    fill: currentColor;
+}
+
+.beyCopyText__mark .beySpinner {
+    width: 0.75em;
+    height: 0.75em;
+}
+
+@keyframes beyCopyMarkIn {
+    from {
+        opacity: 0;
+        transform: scale(.6);
+    }
+}
+
+@keyframes beyCopyFade {
+    from { opacity: 0; }
+}
+
+.beyCopyText[data-bey-status="success"],
+.beyCopyText[data-bey-status="error"] {
+    --bey-copy-glyph: var(--bey-status);
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status);
+}
+
+/* The focus ring sits outside the status ring. */
+.beyCopyText[data-bey-status="success"]:focus-visible,
+.beyCopyText[data-bey-status="error"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+/* A coarse pointer gets a 44px wide target without the chip growing in the line. It keeps its own line's height, so a tap on the line above or below never lands here. */
+@media (pointer: coarse) {
+    .beyCopyText::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: 100%;
+        transform: translate(-50%, -50%);
+    }
+}
+
+html[data-reduce-motion] .beyCopyText__mark {
+    animation-name: beyCopyFade;
+    animation-duration: var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyCopyText__mark {
+        animation-name: beyCopyFade;
+        animation-duration: var(--duration-reduced);
+    }
+}
+
+/* Forced colours drop the chip fill and the status ring, so both come back as outlines. */
+@media (forced-colors: active) {
+    .beyCopyText {
+        outline: var(--surface-border-width) solid ButtonText;
+    }
+
+    .beyCopyText[data-bey-status="success"],
+    .beyCopyText[data-bey-status="error"] {
+        outline: var(--status-ring-width) solid CanvasText !important;
+    }
+
+    .beyCopyText:focus-visible {
+        outline: var(--focus-ring-width) solid Highlight !important;
+        outline-offset: var(--focus-ring-width);
+    }
+}

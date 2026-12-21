@@ -1,0 +1,139 @@
+/* Text and editor take the surrounding type, so a title stays a title. */
+.beyInlineEdit {
+    display: grid;
+    min-width: 0;
+}
+
+.beyInlineEdit .beyInput__control {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+}
+
+/* The same box as the Input around the editor: a 1px edge, its padding and line
+   box, so swapping one for the other moves nothing. */
+.beyInlineEdit__text {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: text;
+    transition: background var(--duration-fast) var(--ease-default),
+                border-color var(--duration-fast) var(--ease-default),
+                box-shadow var(--duration-fast) var(--ease-default);
+}
+
+.beyInlineEdit__value {
+    flex: 1;
+    min-width: 0;
+    padding: var(--padding-sm) var(--padding-md);
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.beyInlineEdit__value--empty {
+    color: var(--color-fg-secondary);
+}
+
+/* Room for the status mark, taken from the text. */
+.beyInlineEdit__text[data-bey-status] .beyInlineEdit__value {
+    padding-inline-end: calc(var(--padding-md) * 2 + 1em);
+}
+
+/* Hover previews the field it turns into. */
+@media (hover: hover) {
+    button.beyInlineEdit__text:hover {
+        background: var(--fill-subtle);
+        border-color: var(--color-border-subtle);
+    }
+}
+
+.beyInlineEdit__text:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+.beyInlineEdit--invalid {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger);
+}
+
+.beyInlineEdit__text[data-bey-status="success"],
+.beyInlineEdit__text[data-bey-status="error"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status);
+}
+
+.beyInlineEdit--invalid:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+.beyInlineEdit__text[data-bey-status="success"]:focus-visible,
+.beyInlineEdit__text[data-bey-status="error"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+.beyInlineEdit__text[data-bey-status="loading"] {
+    cursor: progress;
+}
+
+.beyInlineEdit__text--readonly {
+    cursor: auto;
+}
+
+.beyInlineEdit__text.deactive {
+    cursor: default;
+}
+
+/* Touch: the Input's 44px target, and its 16px floor on both, so they still match. */
+@media (pointer: coarse) {
+    .beyInlineEdit__text {
+        min-height: 44px;
+    }
+
+    .beyInlineEdit__text,
+    .beyInlineEdit .beyInput__control {
+        font-size: max(16px, 1em);
+    }
+}
+
+/* Nothing here moves, so reduce motion only shortens the colour fades. */
+html[data-reduce-motion] .beyInlineEdit__text {
+    transition: background var(--duration-reduced), border-color var(--duration-reduced), box-shadow var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyInlineEdit__text {
+        transition: background var(--duration-reduced), border-color var(--duration-reduced), box-shadow var(--duration-reduced);
+    }
+}
+
+/* box-shadow is dropped here, so rings and focus become outlines. */
+@media (forced-colors: active) {
+    button.beyInlineEdit__text {
+        border-color: CanvasText !important;
+    }
+
+    .beyInlineEdit--invalid,
+    .beyInlineEdit__text[data-bey-status="success"],
+    .beyInlineEdit__text[data-bey-status="error"] {
+        outline: 2px solid CanvasText !important;
+        outline-offset: 1px;
+    }
+
+    .beyInlineEdit__text:focus-visible {
+        outline: 2px solid Highlight !important;
+        outline-offset: 1px;
+    }
+}

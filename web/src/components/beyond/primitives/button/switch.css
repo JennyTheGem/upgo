@@ -1,0 +1,150 @@
+.beySwitch {
+    /* Native button styles dropped here rather than globally. Must stay first. */
+    all: unset;
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    background: var(--fill-subtle-hover);
+    border: 1px solid var(--color-border-subtle);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    /* The page still scrolls across it; a sideways drag moves the thumb. */
+    touch-action: pan-y pinch-zoom;
+    transition: background var(--duration-fast) var(--ease-default),
+                border-color var(--duration-fast) var(--ease-default);
+}
+
+.beySwitch--on {
+    background: var(--color-success);
+    border-color: transparent;
+}
+
+/* The thumb slides on transform, not `left`: `left` is a layout property, so
+   every flip relaid out and repainted the surface it sits in. 20px is the travel
+   a 44px track with a 3px inset at each end leaves. Switch.tsx springs
+   --bey-switch-p (0 off, 1 on) and --bey-switch-s, how far a press widens it;
+   the wider thumb travels less, so it stays inside the track. */
+.beySwitch__thumb {
+    position: absolute;
+    top: 50%;
+    left: 3px; /* physical: the thumb travels right */
+    transform: translate(calc(var(--bey-switch-p, 0) * (20px - var(--bey-switch-s, 0px))), -50%);
+    width: calc(18px + var(--bey-switch-s, 0px));
+    height: 18px;
+    border-radius: var(--radius-pill);
+    background: var(--color-pure-white);
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    place-items: center;
+}
+
+/* Until the script takes over, and without it. */
+.beySwitch--on .beySwitch__thumb {
+    --bey-switch-p: 1;
+}
+
+.beySwitch:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+/* Status. The ring is the shared --bey-status, so a switch reports an outcome
+   the same way a button does. */
+.beySwitch[data-bey-status="success"],
+.beySwitch[data-bey-status="error"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status);
+}
+
+/* The spinner and the error glyph ride in the thumb, in the status colour. */
+.beySwitch__thumb > svg,
+.beySwitch__thumb > .beySpinner {
+    width: 14px;
+    height: 14px;
+    color: var(--bey-status);
+}
+
+.beySwitch[aria-invalid="true"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger);
+}
+
+/* Focus stays visible outside a status or invalid ring rather than being replaced by it. */
+.beySwitch[data-bey-status="success"]:focus-visible,
+.beySwitch[data-bey-status="error"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+.beySwitch[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+/* Read only: still focusable and announced, the dashed edge says it will not move. */
+.beySwitch[aria-readonly="true"] {
+    cursor: default;
+    border-style: dashed;
+    border-color: var(--color-fg-secondary);
+}
+
+/* Waiting on a write. The thumb does not move until the change is real, so it
+   spins in place instead. */
+.beySwitch--busy {
+    cursor: progress;
+}
+
+/* Touch: keep the 44x24 switch, grow only the tappable area to >=44px. Growing
+   the control itself would make it the largest thing in a settings row. */
+@media (pointer: coarse) {
+    .beySwitch::after {
+        content: "";
+        position: absolute;
+        inset: -10px 0;
+    }
+}
+
+/* The track colour still fades briefly; the script jumps the thumb. */
+html[data-reduce-motion] .beySwitch {
+    transition: background var(--duration-reduced), border-color var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beySwitch {
+        transition: background var(--duration-reduced), border-color var(--duration-reduced);
+    }
+}
+
+/* forced-colors strips the background, so on and off would look identical.
+   The thumb position still differs, but state should not rest on 20px of travel
+   alone. */
+@media (forced-colors: active) {
+    .beySwitch {
+        border: 1px solid CanvasText !important;
+    }
+
+    .beySwitch--on {
+        background: Highlight !important;
+    }
+
+    .beySwitch__thumb {
+        background: CanvasText !important;
+    }
+
+    .beySwitch__thumb > svg,
+    .beySwitch__thumb > .beySpinner {
+        color: Canvas !important;
+    }
+
+    /* box-shadow is dropped here, so rings become outlines. */
+    .beySwitch[data-bey-status="success"],
+    .beySwitch[data-bey-status="error"],
+    .beySwitch[aria-invalid="true"] {
+        outline: 2px solid CanvasText !important;
+        outline-offset: 2px;
+    }
+
+    /* Those outlines outrank the global focus outline, so restate focus. */
+    .beySwitch[data-bey-status]:focus-visible,
+    .beySwitch[aria-invalid="true"]:focus-visible {
+        outline-color: Highlight !important;
+    }
+}

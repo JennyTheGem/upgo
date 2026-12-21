@@ -1,0 +1,81 @@
+.beyField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    min-width: 0;
+    font-family: var(--font-sans);
+}
+
+.beyField__label {
+    color: var(--color-foreground);
+    font-size: var(--text-control);
+    font-weight: 500;
+}
+
+.beyField__required {
+    margin-inline-start: var(--gap-2xs);
+    color: var(--color-danger);
+}
+
+.beyField__hint,
+.beyField__error {
+    margin: 0;
+    font-size: var(--text-control);
+}
+
+.beyField__hint {
+    color: var(--color-fg-secondary);
+}
+
+/* Closed it takes no space, the flex gap included; open it grows to its text. */
+.beyField__errorSlot {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--gap-xs));
+    opacity: 0;
+    transition: grid-template-rows var(--duration-fast) var(--ease-out),
+                margin-top var(--duration-fast) var(--ease-out),
+                opacity var(--duration-fast) var(--ease-out);
+}
+
+.beyField__errorSlot[data-open] {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+}
+
+.beyField__errorClip {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Reduce motion: the row opens at once and the message fades in. */
+html[data-reduce-motion] .beyField__errorSlot {
+    transition: opacity var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyField__errorSlot {
+        transition: opacity var(--duration-reduced);
+    }
+}
+
+/* The glyph keeps the error readable without its colour. */
+.beyField__error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-xs);
+    color: var(--color-danger);
+}
+
+.beyField__error > svg {
+    width: 1.2em;
+    height: 1.2em;
+    flex-shrink: 0;
+}
+
+@media (forced-colors: active) {
+    .beyField__error {
+        color: CanvasText !important;
+    }
+}

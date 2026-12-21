@@ -1,0 +1,53 @@
+.beyTruncMid {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.beyTruncMid:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+/* The full text at no height keeps the box as wide as all of it, so a shrinking parent
+   never sizes it to the cut line. */
+.beyTruncMid::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+/* Hidden, still in the text: read and copied with the rest. Inline-block keeps it in the
+   same run, so a screen reader hears it as one word. */
+.beyTruncMid__cut {
+    display: inline-block;
+    width: 1px;
+    height: 1px;
+    margin-inline-end: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    vertical-align: top;
+}
+
+/* Generated, so it is never copied and, with the empty alt, never read. */
+.beyTruncMid__end::before {
+    content: "\2026";
+    content: "\2026" / "";
+}
+
+.beyTruncMid__probe {
+    position: absolute;
+    visibility: hidden;
+}
+
+@media (forced-colors: active) {
+    .beyTruncMid:focus-visible {
+        outline: var(--focus-ring-width) solid Highlight;
+        outline-offset: var(--focus-ring-width);
+    }
+}

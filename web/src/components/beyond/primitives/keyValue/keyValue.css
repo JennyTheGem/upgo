@@ -1,0 +1,59 @@
+/* Rows share the dl's columns through subgrid, so every value starts on one line.
+   The dl is the container, so its own width, not the viewport, decides when to stack. */
+.beyKeyValue {
+    --bey-key-value-label-max: 40%;
+    --bey-key-value-rule: var(--color-divider);
+
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: fit-content(var(--bey-key-value-label-max)) minmax(0, 1fr);
+    column-gap: var(--gap-xl);
+    margin: 0;
+}
+
+.beyKeyValue__row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding-block: var(--padding-sm);
+}
+
+/* A hairline between rows carries the eye across the gap from a label to its value. */
+.beyKeyValue__row + .beyKeyValue__row {
+    border-top: 1px solid var(--bey-key-value-rule);
+}
+
+.beyKeyValue__label {
+    color: var(--color-fg-secondary);
+}
+
+/* The value is what people came for: a step heavier, digits even so columns of numbers line up. */
+.beyKeyValue__value {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-foreground);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.beyKeyValue__value[data-empty] {
+    color: var(--color-fg-secondary);
+    font-weight: 400;
+}
+
+/* Stacked, a label sits close to its own value and the rows stay apart. */
+.beyKeyValue[data-orientation="stacked"] > .beyKeyValue__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+}
+
+@container (max-width: 24rem) {
+    .beyKeyValue:not([data-orientation="inline"]) > .beyKeyValue__row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap-2xs);
+    }
+}

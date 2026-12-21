@@ -5,8 +5,9 @@ import { existsSync, readFileSync, realpathSync } from "node:fs"
 import fsp from "node:fs/promises"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { ITEM_CLEARABLE, SUGGESTION_CLEARABLE } from "./src/core/api.ts"
 import { ARCHIVE, archiveDone, DEFAULT_ARCHIVE_MONTHS, monthsBefore, readArchive } from "./src/core/archive.ts"
-import { checkProject, fixProject, refChecker } from "./src/core/check.ts"
+import { checkProject, fixProject } from "./src/core/check.ts"
 import * as m from "./src/core/mutate.ts"
 import { checkRegistrable, findEntry, forget, readRegistry, register } from "./src/core/registry.ts"
 import { isManaged, isOpen, isWorking, PHASE_LABEL, PHASES, POINTER_KEYS, SIZES, STATUSES, type GoalsFile, type Item, type Pointers } from "./src/core/schema.ts"
@@ -14,17 +15,8 @@ import { renameProject } from "./src/core/rename.ts"
 import { resolveId } from "./src/core/similar.ts"
 import { readSettings, writeSettings } from "./src/core/settings.ts"
 import { findProjectDir, GOALS, MD, readGoals, saveGoals, serialize, updateGoals, writeAtomic } from "./src/core/store.ts"
-import {
-    addSuggestion,
-    contextText,
-    duplicatesOf,
-    editSuggestion,
-    readSuggestions,
-    removeSuggestions,
-    SUGGESTIONS,
-    updateSuggestions,
-    type SuggestionPatch,
-} from "./src/core/suggestions.ts"
+import { dropSuggestions, promoteSuggestion, reviseSuggestion, suggest } from "./src/core/suggest.ts"
+import { contextText, readSuggestions, removeSuggestions, SUGGESTIONS, updateSuggestions } from "./src/core/suggestions.ts"
 import { slugify, today, UpgoError } from "./src/core/util.ts"
 import * as ui from "./src/ui.ts"
 
@@ -494,16 +486,10 @@ async function run(argv: string[], io: Io): Promise<number> {
             let id = need(positionals[0], "item id")
             if (values.id) throw new UpgoError("ids cannot be changed")
             const f = fieldsFrom(values)
-            const clearable = ["body", "size", "scope", "pointers", "detail", "related", "note"] as const
-            const clear = (csv(values.clear) ?? []).map((c) => oneOf("clear", c, clearable)!)
+            const clear = (csv(values.clear) ?? []).map((c) => oneOf("clear", c, ITEM_CLEARABLE)!)
             await updateGoals(projectDir(values), (file) => {
                 id = m.resolveItem(file, id)
-                const current = file.items.find((i) => i.id === id)
-                const patch: m.ItemPatch = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined))
-                if (f.pointers && current) patch.pointers = { ...current.pointers, ...f.pointers }
-                for (const c of clear) patch[c] = null
-                if (!Object.keys(patch).length) throw new UpgoError("nothing to change")
-                return m.editItem(file, id, patch, day)
+                return m.editFields(file, id, f, clear, day)
             })
             say(`edited ${id}`)
             return 0
@@ -602,7 +588,7 @@ async function run(argv: string[], io: Io): Promise<number> {
                 say(`added trap ${id}`)
             } else if (sub === "edit") {
                 const id = need(positionals[0], "trap id")
-                await updateGoals(dir, (file) => m.editTrap(file, id, { title: values.title, body: values.body === "" ? null : values.body }))
+                await updateGoals(dir, (file) => m.editTrap(file, id, { title: values.title, body: values.body }))
                 say(`edited trap ${id}`)
             } else if (sub === "delete") {
                 const id = need(positionals[0], "trap id")
@@ -630,62 +616,12 @@ async function run(argv: string[], io: Io): Promise<number> {
             const section = int("section", values.section)
             const size = oneOf("size", values.size, SIZES)
             const related = csv(values.related)
-            // Hints are checked now; refs must resolve, or adopting the suggestion later fails `upgo check`.
-            const checkedGoals = () => {
-                const file = readGoals(dir)
-                if (section !== undefined) m.requireSection(file, section)
-                if (related?.length) {
-                    const bad = related.map(refChecker(file, dir)).filter((p) => p !== null)
-                    if (bad.length) throw new UpgoError("bad --related:", bad)
-                }
-                return file
-            }
-            const pick = (ids: string[]) => {
-                const all = readSuggestions(dir)
-                return ids.map((sid) => {
-                    const s = all.find((x) => x.id === sid)
-                    if (!s) throw new UpgoError(`no suggestion \`${sid}\``)
-                    return s
-                })
-            }
-            // Goals are saved by now: one dismissed meanwhile is fine, a failure must say so or a retry adds them twice.
-            const unlist = async (ids: string[], done: string) => {
-                try {
-                    await updateSuggestions(dir, (all) => all.filter((x) => !ids.includes(x.id)))
-                } catch (e) {
-                    throw new UpgoError(`${done}, but ${SUGGESTIONS} could not be updated (${(e as Error).message.split("\n")[0]}): run \`upgo suggestion delete ${ids.join(" ")}\``)
-                }
-                say(done)
-            }
             if (sub === "promote") {
-                const sid = need(positionals[0], "suggestion id")
-                const phase = oneOf("phase", values.phase, PHASES) ?? "later"
-                const [s] = pick([sid])
-                const into = need(section ?? s.section, "--section")
-                let added = ""
-                await updateGoals(dir, (file) => {
-                    const r = m.addItem(file, m.fromSuggestion(s, { section: into, phase, size }), day)
-                    added = r.id
-                    return r.file
-                })
-                await unlist([sid], `promoted ${sid} to ${added}`)
+                const id = need(positionals[0], "suggestion id")
+                say(await promoteSuggestion(dir, id, { section, size, phase: oneOf("phase", values.phase, PHASES) }, day))
             } else if (sub === "drop") {
-                // Like the dashboard Drop: saved as dropped goals so nobody suggests them again.
                 need(positionals[0], "suggestion id")
-                const reason = need(values.reason?.trim(), "--reason")
-                const ids = [...new Set(positionals)]
-                const list = pick(ids)
-                const added: string[] = []
-                await updateGoals(dir, (file) => {
-                    if (!file.sections.length) throw new UpgoError("no sections yet (add one with `upgo section add`)")
-                    return list.reduce((f, s) => {
-                        const into = section ?? m.hintedSection(f, s) ?? f.sections[0].n
-                        const r = m.addItem(f, m.fromSuggestion(s, { section: into, phase: "later", status: "dropped", note: reason }), day)
-                        added.push(r.id)
-                        return r.file
-                    }, file)
-                })
-                await unlist(ids, `dropped ${added.join(", ")}`)
+                say(await dropSuggestions(dir, positionals, need(values.reason?.trim(), "--reason"), section, day))
             } else if (sub === "list") {
                 const list = readSuggestions(dir)
                 const hintsOf = (s: (typeof list)[number]) => [s.section !== undefined && `§${s.section}`, s.size].filter(Boolean).join(", ")
@@ -696,29 +632,11 @@ async function run(argv: string[], io: Io): Promise<number> {
                 io.out(contextText(readGoals(dir), readSuggestions(dir)))
             } else if (sub === "add") {
                 const title = need(positionals[0], "suggestion title")
-                const goals = checkedGoals()
-                // Archived done work counts too, or it gets suggested again.
-                const file = { ...goals, items: [...goals.items, ...readArchive(dir)] }
-                let id = ""
-                await updateSuggestions(dir, (list) => {
-                    const dupes = values.force ? [] : duplicatesOf(title, file, list)
-                    if (dupes.length) throw new UpgoError("this looks like something already there (pass --force to add anyway):", dupes)
-                    const r = addSuggestion(list, { title, body: values.body, section, size, related }, day)
-                    id = r.id
-                    return r.list
-                })
-                say(`suggested ${id}`)
+                say(`suggested ${await suggest(dir, { title, body: values.body, section, size, related }, !!values.force, day)}`)
             } else if (sub === "edit") {
                 const sid = need(positionals[0], "suggestion id")
-                const clearable = ["body", "section", "size", "related"] as const
-                const clear = (csv(values.clear) ?? []).map((c) => oneOf("clear", c, clearable)!)
-                checkedGoals()
-                const patch: SuggestionPatch = Object.fromEntries(
-                    Object.entries({ title: values.title, body: values.body, section, size, related }).filter(([, v]) => v !== undefined),
-                )
-                for (const c of clear) patch[c] = null
-                if (!Object.keys(patch).length) throw new UpgoError("nothing to change")
-                await updateSuggestions(dir, (list) => editSuggestion(list, sid, patch))
+                const clear = (csv(values.clear) ?? []).map((c) => oneOf("clear", c, SUGGESTION_CLEARABLE)!)
+                await reviseSuggestion(dir, sid, { title: values.title, body: values.body, section, size, related }, clear)
                 say(`edited ${sid}`)
             } else if (sub === "delete") {
                 need(positionals[0], "suggestion id")

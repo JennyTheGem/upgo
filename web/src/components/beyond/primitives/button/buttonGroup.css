@@ -1,0 +1,84 @@
+/* Button.Group: the container for a switcher, a multi-toggle, or a plain row of
+   actions. It owns selection and the sliding indicator; the buttons inside stay
+   ordinary buttons. */
+
+.beyBtnGroup {
+    display: flex;
+    gap: var(--gap-xs);
+    align-items: center;
+}
+
+.beyBtnGroup--vertical {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* Attached: one object cut into segments, so the gap goes and only the outer
+   corners stay round. */
+.beyBtnGroup--attached {
+    --bey-group-radius: var(--radius-sm);
+    --bey-group-pad: var(--padding-2xs);
+    gap: 0;
+    background: var(--fill-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--bey-group-radius);
+    padding: var(--bey-group-pad);
+    width: fit-content;
+}
+
+.beyBtnGroup--round {
+    --bey-group-radius: var(--radius-pill);
+}
+
+/* Concentric corners: a segment's radius is the group's minus its padding and edge. */
+.beyBtnGroup--attached > .beyBtn:not(.beyBtn--pill, .beyBtn--circle) {
+    --bey-btn-radius: max(var(--radius-xs), calc(var(--bey-group-radius) - var(--bey-group-pad) - 1px));
+}
+
+.beyBtnGroup--attached.beyBtnGroup--vertical {
+    width: auto;
+}
+
+/* When a pill is really drawn it is the selected fill, so the button drops its
+   own or the accent paints twice. Set from JS rather than from a selector,
+   because whether the pill renders also depends on reduce-motion. */
+.beyBtn--pilled.beyBtn--active {
+    background-color: transparent;
+}
+
+/* Accent ink on the accent pill is unreadable, so the label keeps the foreground. */
+.beyBtn.beyBtn--pilled.beyBtn--active {
+    --bey-btn-fg: var(--color-foreground);
+    --bey-btn-fg-hover: var(--color-foreground);
+}
+
+/* The sliding pill. Sits behind the label in the active segment and travels
+   between segments as one object via layoutId. Under reduce-motion it is never
+   rendered and .beyBtn--active's fill takes over. */
+.beyBtnGroup__pill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-accent);
+    pointer-events: none;
+}
+
+@media (forced-colors: active) {
+    .beyBtnGroup--attached {
+        border: 1px solid CanvasText !important;
+    }
+
+    /* A background-color pill is stripped entirely here, so the active segment
+       falls back to the button's own forced-colors rule. */
+    .beyBtnGroup__pill {
+        display: none !important;
+    }
+}
+
+/* An outline, not a shadow: forced colours keep it. */
+.beyBtnGroup[aria-invalid="true"] {
+    outline: 2px solid var(--color-danger);
+    outline-offset: 2px;
+    border-radius: var(--bey-group-radius, var(--radius-sm));
+}

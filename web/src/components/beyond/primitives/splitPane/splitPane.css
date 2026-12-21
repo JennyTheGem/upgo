@@ -1,0 +1,33 @@
+/* The primary pane's track reads --bey-split-size, which the handle writes while it moves. */
+.beySplit {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+}
+
+.beySplit--row {
+    grid-template-columns: minmax(0, var(--bey-split-size)) auto minmax(0, 1fr);
+}
+
+.beySplit--row[data-primary="second"] {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, var(--bey-split-size));
+}
+
+.beySplit--column {
+    grid-template-rows: minmax(0, var(--bey-split-size)) auto minmax(0, 1fr);
+}
+
+.beySplit--column[data-primary="second"] {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, var(--bey-split-size));
+}
+
+.beySplit__pane {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+/* A folded pane keeps its content mounted but draws none of it. */
+.beySplit--collapsed > .beySplit__pane[inert] {
+    visibility: hidden;
+}

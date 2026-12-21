@@ -1,0 +1,140 @@
+/* physical-file: the left and right sheets are explicit physical sides. */
+/* Sheet. The layer covers the viewport and docks the panel to one edge over a scrim. */
+
+.beySheet {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.beySheet--left {
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+.beySheet--right {
+    justify-content: flex-end;
+    align-items: stretch;
+}
+
+/* Sliding out: the page underneath takes presses again at once. */
+.beySheet--closing {
+    pointer-events: none;
+}
+
+.beySheet__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--color-scrim);
+}
+
+/* Two classes, so these win over .ui-content-container whichever stylesheet loads first. */
+.beySheet .beySheet__panel {
+    --surface-paint: var(--color-ui);
+    --surface-filter: var(--panel-filter);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    box-sizing: border-box;
+    box-shadow: var(--shadow-lg);
+    color: var(--color-foreground);
+}
+
+.beySheet--bottom .beySheet__panel {
+    width: min(100%, 720px);
+    max-height: 85dvh;
+    padding:
+        var(--padding-sm)
+        max(var(--padding-lg), var(--safe-right))
+        max(var(--padding-lg), var(--safe-bottom))
+        max(var(--padding-lg), var(--safe-left));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    /* The panel takes the drag; the content keeps its own scroll. Pinch zoom stays. */
+    touch-action: pinch-zoom;
+}
+
+.beySheet--left .beySheet__panel,
+.beySheet--right .beySheet__panel {
+    width: min(88vw, 380px);
+    padding:
+        max(var(--padding-lg), var(--safe-top))
+        var(--padding-lg)
+        max(var(--padding-lg), var(--safe-bottom));
+}
+
+.beySheet--left .beySheet__panel {
+    padding-left: max(var(--padding-lg), var(--safe-left));
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+}
+
+.beySheet--right .beySheet__panel {
+    padding-right: max(var(--padding-lg), var(--safe-right));
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+}
+
+/* Focused only as a fallback when nothing inside can take focus. */
+.beySheet__panel:focus-visible {
+    outline: none;
+}
+
+.beySheet__handle {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 4px;
+    margin: 0 auto;
+    border-radius: var(--radius-pill);
+    background: var(--color-fg-secondary);
+}
+
+.beySheet__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    flex-shrink: 0;
+}
+
+.beySheet__title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+}
+
+.beySheet__description {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--color-fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+.beySheet__header {
+    flex-shrink: 0;
+}
+
+.beySheet__content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+    /* At a lower rest part of the panel is below the screen, so the end can still scroll into view. */
+    padding-bottom: var(--bey-sheet-hidden, 0px);
+}
+
+@media (forced-colors: active) {
+    .beySheet .beySheet__panel {
+        border: 1px solid CanvasText;
+    }
+
+    .beySheet__handle {
+        background: CanvasText !important;
+    }
+}

@@ -1,0 +1,374 @@
+.beySelect {
+    /* Native button styles dropped here rather than globally. Must stay first. */
+    all: unset;
+    box-sizing: border-box;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    min-width: 140px;
+    max-width: 100%;
+    padding: var(--padding-xs) var(--padding-md);
+    background: var(--fill-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-control);
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-default),
+                border-color var(--duration-fast) var(--ease-default),
+                transform var(--duration-fast) var(--ease-out);
+}
+
+/* Answers the press itself, before the release opens the list. */
+.beySelect:active:not(:disabled, [aria-readonly="true"], .beySelect--busy) {
+    transform: scale(0.98);
+}
+
+.beySelect:hover {
+    background: var(--fill-subtle-hover);
+    border-color: var(--color-border-subtle-hover);
+}
+
+.beySelect:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+/* Focus is in the list while open, so the edge marks which trigger it belongs to. */
+.beySelect--open {
+    border-color: var(--color-focus-ring);
+}
+
+.beySelect__value {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.beySelect__value--placeholder {
+    color: var(--color-fg-secondary);
+}
+
+/* One slot for the chevron, the spinner and the outcome glyph, so the box never
+   changes size between states. */
+.beySelect__end {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--color-fg-secondary);
+}
+
+.beySelect__end > svg {
+    width: 100%;
+    height: 100%;
+    transition: transform var(--duration-fast) var(--ease-default);
+}
+
+.beySelect--open .beySelect__end > svg {
+    transform: rotate(180deg);
+}
+
+.beySelect[data-bey-status] .beySelect__end {
+    color: var(--bey-status);
+}
+
+.beySelect__end > .beySpinner {
+    width: 14px;
+    height: 14px;
+}
+
+.beySelect[data-bey-status="success"],
+.beySelect[data-bey-status="error"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status);
+}
+
+.beySelect[aria-invalid="true"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger);
+}
+
+/* Focus stays visible outside a status or invalid ring rather than being replaced by it. */
+.beySelect[data-bey-status="success"]:focus-visible,
+.beySelect[data-bey-status="error"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+.beySelect[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+/* Read only: still focusable and announced, the dashed edge says it will not open. */
+.beySelect[aria-readonly="true"] {
+    cursor: default;
+    border-style: dashed;
+    border-color: var(--color-fg-secondary);
+}
+
+.beySelect--busy {
+    cursor: progress;
+}
+
+/* Portaled to body and placed in fixed coordinates by the component. */
+.beySelect__panel {
+    position: fixed;
+    z-index: var(--z-overlay);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    /* Concentric corners: an option's radius is the panel's minus its padding and edge. */
+    --bey-select-inner: max(var(--radius-xs), calc(var(--radius-sm) - var(--padding-2xs) - var(--surface-border-width)));
+    padding: var(--padding-2xs);
+    max-width: min(20rem, calc(100vw - 16px));
+    max-height: min(20rem, 60vh);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: var(--color-ui);
+    backdrop-filter: var(--panel-filter);
+    border: var(--surface-border-width) solid var(--surface-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-control);
+    line-height: 1.5;
+}
+
+/* Virtual: each mounted option sits at its measured offset inside the padding, placed by
+   Select.tsx. The ::before is the only row in flow and holds the full scroll height. Out of
+   flow, the rows cannot widen the panel, so Select.tsx gives it a reading width and long labels wrap. */
+.beySelect__panel[data-virtual]::before {
+    content: "";
+    flex: none;
+    height: var(--bey-select-rows);
+}
+
+.beySelect__panel[data-virtual] > .beySelect__option {
+    position: absolute;
+    white-space: normal;
+}
+
+.beySelect__panel[data-virtual] .beySelect__label {
+    overflow-wrap: break-word;
+}
+
+/* --color-ui is the solid paint reduce-transparency uses for every surface. */
+html[data-reduce-transparency] .beySelect__panel {
+    backdrop-filter: none;
+}
+
+.beySelect__option {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    padding: var(--padding-xs) var(--padding-sm);
+    border-radius: var(--bey-select-inner, var(--radius-xs));
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--ease-default),
+                transform var(--duration-fast) var(--ease-out);
+}
+
+.beySelect__option:active:not(.deactive, .beySelect__option--empty) {
+    transform: scale(0.98);
+}
+
+/* :active too, so a touch, which has no hover, gets the tint on press. */
+.beySelect__option:is(:hover, :active) {
+    background: var(--fill-subtle-hover);
+}
+
+.beySelect__option:focus-visible {
+    outline: none;
+    background: var(--fill-subtle-hover);
+    box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+
+/* The tint is backed by the check glyph, so selection never rests on colour alone. */
+.beySelect__option--selected,
+.beySelect__option--selected:focus-visible {
+    background: var(--color-accent);
+}
+
+/* Hover only: the focus ring on the hover tint falls below 3:1. */
+.beySelect__option--selected:is(:hover, :active) {
+    background: var(--color-accent-hover);
+}
+
+.beySelect__option--empty {
+    cursor: default;
+    color: var(--color-fg-secondary);
+}
+
+.beySelect__option--empty:is(:hover, :active) {
+    background: none;
+}
+
+.beySelect__check {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.beySelect__check > svg {
+    width: 100%;
+    height: 100%;
+}
+
+.beySelect__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.beySelect__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.beySelect__hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-fg-secondary);
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+}
+
+/* A row with details or meta wraps, and its check and meta sit on the label's line. */
+.beySelect__option--rich {
+    align-items: flex-start;
+    white-space: normal;
+}
+
+.beySelect__option--rich .beySelect__text {
+    flex: 1;
+}
+
+.beySelect__option--rich .beySelect__hint {
+    overflow: visible;
+}
+
+.beySelect__option--rich .beySelect__check {
+    height: calc(1.5 * var(--text-control));
+}
+
+.beySelect__details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-xs);
+    padding-top: var(--padding-2xs);
+}
+
+.beySelect__meta {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    padding-inline-start: var(--padding-sm);
+    color: var(--color-fg-secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    line-height: calc(1.5 * var(--text-control));
+    white-space: nowrap;
+}
+
+/* The accent under the pointer is too light for the secondary colour. */
+.beySelect__option--selected:is(:hover, :active) :is(.beySelect__hint, .beySelect__meta) {
+    color: var(--color-foreground);
+}
+
+@media (pointer: coarse) {
+    .beySelect,
+    .beySelect__option {
+        min-height: 44px;
+    }
+}
+
+/* Reduce motion: tints still fade, the press and the chevron turn are instant. */
+html[data-reduce-motion] .beySelect,
+html[data-reduce-motion] .beySelect__option {
+    transition: background var(--duration-reduced), border-color var(--duration-reduced);
+}
+
+html[data-reduce-motion] .beySelect__end > svg {
+    transition: none;
+}
+
+/* The press is decoration, so it goes too. Weighted to beat the press rules. */
+html[data-reduce-motion] .beySelect:active,
+html[data-reduce-motion] .beySelect__option:active {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beySelect,
+    html:not([data-full-motion]) .beySelect__option {
+        transition: background var(--duration-reduced), border-color var(--duration-reduced);
+    }
+
+    html:not([data-full-motion]) .beySelect__end > svg {
+        transition: none;
+    }
+
+    :root:not([data-full-motion]) .beySelect:active,
+    :root:not([data-full-motion]) .beySelect__option:active {
+        transform: none;
+    }
+}
+
+/* forced-colors strips backgrounds, box-shadows and the blur: edges, outlines
+   and the check glyph carry everything instead. */
+@media (forced-colors: active) {
+    .beySelect {
+        border: 1px solid CanvasText !important;
+    }
+
+    .beySelect__end,
+    .beySelect[data-bey-status] .beySelect__end {
+        color: CanvasText !important;
+    }
+
+    .beySelect--open {
+        border-color: Highlight !important;
+    }
+
+    .beySelect[data-bey-status="success"],
+    .beySelect[data-bey-status="error"],
+    .beySelect[aria-invalid="true"] {
+        outline: 2px solid CanvasText !important;
+        outline-offset: 2px;
+    }
+
+    .beySelect[data-bey-status]:focus-visible,
+    .beySelect[aria-invalid="true"]:focus-visible {
+        outline-color: Highlight !important;
+    }
+
+    .beySelect__panel {
+        background: Canvas !important;
+        border: 1px solid CanvasText !important;
+        backdrop-filter: none !important;
+    }
+
+    /* Inset, or the panel's scroll box would clip the ring. */
+    .beySelect__option:hover,
+    .beySelect__option:focus-visible {
+        outline: 2px solid Highlight !important;
+        outline-offset: -2px !important;
+    }
+
+    .beySelect__option--empty:hover {
+        outline: none !important;
+    }
+}

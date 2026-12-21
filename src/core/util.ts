@@ -1,10 +1,12 @@
-// Every failure a user or agent can cause is an UpgoError: the CLI prints its message, the server sends it as a 400.
+// Every failure a user or agent can cause is an UpgoError: the CLI prints its message, the server sends it with its `status`.
 export class UpgoError extends Error {
     readonly details: string[]
-    constructor(message: string, details: string[] = []) {
+    readonly status: number
+    constructor(message: string, details: string[] = [], status = 400) {
         super(details.length ? `${message}\n${details.map((d) => `  - ${d}`).join("\n")}` : message)
         this.name = "UpgoError"
         this.details = details
+        this.status = status
     }
 }
 

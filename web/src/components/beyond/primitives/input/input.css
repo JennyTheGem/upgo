@@ -1,0 +1,319 @@
+/* The box is the wrapper, so a status mark can sit inside it. The <input> fills
+   it and carries the padding, so a click anywhere in the box lands in the field. */
+.beyInput {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    background: var(--fill-subtle);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    transition: background var(--duration-fast) var(--ease-default),
+                border-color var(--duration-fast) var(--ease-default),
+                box-shadow var(--duration-fast) var(--ease-default);
+}
+
+.beyInput__control {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--padding-sm) var(--padding-md);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-control);
+    /* Same line box as a medium Button, so the two line up in a row. */
+    line-height: 1.25;
+    outline: none;
+}
+
+.beyInput__control::placeholder {
+    color: var(--color-fg-secondary);
+    opacity: 1;
+}
+
+/* Leading icon and shortcut key overlay the input's padding and take no
+   pointer, so a press on them still lands in the field. */
+.beyInput__icon,
+.beyInput__key {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-fg-secondary);
+    font-size: var(--text-control);
+    pointer-events: none;
+}
+
+.beyInput__icon {
+    inset-inline-start: var(--padding-md);
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+
+    > * {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+.beyInput:has(> .beyInput__icon) .beyInput__control {
+    padding-inline-start: calc(var(--padding-md) + 1em + var(--gap-xs));
+}
+
+.beyInput__key {
+    inset-inline-end: var(--padding-md);
+    box-sizing: border-box;
+    padding: 0 var(--padding-xs);
+    border: 1px solid var(--color-border-subtle);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-sans);
+    line-height: 1.25;
+}
+
+.beyInput:has(> .beyInput__key) .beyInput__control {
+    padding-inline-end: calc(var(--padding-md) + var(--gap-xs) + var(--bey-input-key-chars) * 1ch + var(--padding-xs) * 2);
+}
+
+.beyInput:hover {
+    background: var(--fill-subtle-hover);
+    border-color: var(--color-border-subtle-hover);
+}
+
+/* The same rings as every other control: invalid and status 2px, and focus
+   outside them so neither replaces the other. */
+.beyInput:focus-within {
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+.beyInput.beyInput--invalid {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger);
+}
+
+.beyInput--invalid:focus-within {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--color-danger), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+.beyInput[data-bey-status="success"],
+.beyInput[data-bey-status="error"] {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status);
+}
+
+.beyInput[data-bey-status="success"]:focus-within,
+.beyInput[data-bey-status="error"]:focus-within {
+    box-shadow: 0 0 0 var(--status-ring-width) var(--bey-status), 0 0 0 calc(var(--status-ring-width) + var(--focus-ring-width)) var(--color-focus-ring);
+}
+
+/* Room for the mark, taken from the text, never from the box. */
+.beyInput[data-bey-status] .beyInput__control {
+    padding-inline-end: calc(var(--padding-md) * 2 + 1em);
+}
+
+.beyInput__status {
+    position: absolute;
+    inset-inline-end: var(--padding-md);
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    font-size: var(--text-control);
+    color: var(--bey-status);
+    pointer-events: none;
+}
+
+.beyInput__status > svg,
+.beyInput__status > .beySpinner {
+    width: 100%;
+    height: 100%;
+}
+
+.beyInput[data-bey-status="loading"] {
+    cursor: progress;
+}
+
+/* Read only: still focusable and selectable, the dashed edge says it will not change. */
+.beyInput--readonly {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--color-fg-secondary);
+}
+
+.beyInput--readonly:hover {
+    background: transparent;
+    border-color: var(--color-fg-secondary);
+}
+
+/* Touch: a 44px target, and a 16px floor below which mobile browsers zoom the page on focus. */
+@media (pointer: coarse) {
+    .beyInput {
+        min-height: 44px;
+    }
+
+    .beyInput__control,
+    .beyInput__status,
+    .beyInput__icon,
+    .beyInput__prefix,
+    .beyInput__suffix,
+    .beyInput__count {
+        font-size: max(16px, var(--text-control));
+    }
+
+    /* No keyboard to press it with. */
+    .beyInput__key {
+        display: none;
+    }
+
+    .beyInput:has(> .beyInput__key) .beyInput__control {
+        padding-inline-end: var(--padding-md);
+    }
+}
+
+/* Prefix, suffix and counter are text in the flow, so the value never runs
+   under them. They read as part of the field, in the placeholder colour. */
+.beyInput__prefix,
+.beyInput__suffix,
+.beyInput__count {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--color-fg-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-control);
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: text;
+}
+
+.beyInput__count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Colour only: a heavier weight would widen the digits and shift the counter. */
+.beyInput__count[data-full] {
+    color: var(--color-foreground);
+}
+
+.beyInput__prefix {
+    padding-inline-start: var(--padding-md);
+}
+
+.beyInput:has(> .beyInput__icon) .beyInput__prefix {
+    padding-inline-start: calc(var(--padding-md) + 1em + var(--gap-xs));
+}
+
+.beyInput:has(> .beyInput__prefix) .beyInput__control {
+    padding-inline-start: var(--gap-xs);
+}
+
+.beyInput:has(> :is(.beyInput__suffix, .beyInput__count)) .beyInput__control {
+    padding-inline-end: var(--gap-xs);
+}
+
+.beyInput__suffix,
+.beyInput__count {
+    margin-inline-end: var(--gap-xs);
+}
+
+/* With no trailing control, the last item keeps the box's own edge. The end control is always last, so
+   siblings say it without :not(:has()), which would recheck styles across the page on every DOM insert. */
+.beyInput > :is(.beyInput__suffix, .beyInput__count):last-child,
+.beyInput > :is(.beyInput__suffix, .beyInput__count) ~ :last-child:not(.beyInput__end) {
+    margin-inline-end: var(--padding-md);
+}
+
+/* A trailing control sits in the flow, so the text ends before it, and the
+   key and status mark join the flow ahead of it. After the touch block, so it
+   wins there too. */
+.beyInput__end {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    padding-inline-end: var(--padding-xs);
+}
+
+.beyInput:has(> .beyInput__end) .beyInput__control {
+    padding-inline-end: var(--padding-xs);
+}
+
+.beyInput:has(> :is(.beyInput__end, .beyInput__suffix, .beyInput__count)) :is(.beyInput__status, .beyInput__key) {
+    position: static;
+    align-self: center;
+    flex-shrink: 0;
+    transform: none;
+    margin-inline-end: var(--gap-xs);
+}
+
+/* Nested radius: the box's corner minus the gap and edge around the button. */
+.beyInput__clear {
+    --bey-btn-radius: max(var(--radius-xs), calc(var(--radius-sm) - var(--padding-xs) - 1px));
+    transition: opacity var(--duration-fast) var(--ease-default), visibility var(--duration-fast);
+}
+
+/* Empty, the clear button keeps its room, so the text never rewraps when it shows. */
+.beyInput__clear[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* The box is already dimmed, so a disabled control in it is not dimmed twice. */
+.beyInput.deactive > .beyInput__end .deactive {
+    opacity: 1 !important;
+}
+
+/* Nothing here moves, so reduce motion only shortens the colour fades. */
+html[data-reduce-motion] .beyInput {
+    transition: background var(--duration-reduced), border-color var(--duration-reduced), box-shadow var(--duration-reduced);
+}
+
+html[data-reduce-motion] .beyInput__clear {
+    transition: opacity var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyInput {
+        transition: background var(--duration-reduced), border-color var(--duration-reduced), box-shadow var(--duration-reduced);
+    }
+
+    html:not([data-full-motion]) .beyInput__clear {
+        transition: opacity var(--duration-reduced);
+    }
+}
+
+/* box-shadow is dropped here, so rings and focus become outlines. */
+@media (forced-colors: active) {
+    .beyInput {
+        border: 1px solid CanvasText !important;
+    }
+
+    .beyInput--readonly {
+        border-style: dashed !important;
+    }
+
+    .beyInput--invalid,
+    .beyInput[data-bey-status="success"],
+    .beyInput[data-bey-status="error"] {
+        outline: 2px solid CanvasText !important;
+        outline-offset: 1px;
+    }
+
+    .beyInput:focus-within {
+        outline: 2px solid Highlight !important;
+        outline-offset: 1px;
+    }
+
+    .beyInput__status,
+    .beyInput__icon,
+    .beyInput__key,
+    .beyInput__prefix,
+    .beyInput__suffix,
+    .beyInput__count {
+        color: CanvasText !important;
+    }
+}

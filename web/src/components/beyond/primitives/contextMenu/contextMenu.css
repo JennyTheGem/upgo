@@ -1,0 +1,12 @@
+/* Context menu region. The menu is the dropdown menu's panel, styled in dropdownMenu.css. */
+
+/* A long press opens the menu, so the system callout never shows on top of it. */
+[data-bey-context] {
+    -webkit-touch-callout: none;
+}
+
+/* No text selection starts under a held press. */
+[data-bey-context][data-long-press] {
+    -webkit-user-select: none;
+    user-select: none;
+}

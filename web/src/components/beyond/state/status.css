@@ -1,0 +1,62 @@
+/* The shared status paint. Any component that carries data-bey-status gets
+   --bey-status, and decides for itself what to do with it: a button rings, an
+   input borders, a row tints. One colour decision, made once. */
+
+[data-bey-status] {
+    --bey-status: var(--color-muted);
+}
+
+[data-bey-status="loading"] {
+    --bey-status: var(--color-accent-solid);
+}
+
+[data-bey-status="success"] {
+    --bey-status: var(--color-success);
+}
+
+[data-bey-status="error"] {
+    --bey-status: var(--color-danger);
+}
+
+/* forced-colors strips the palette, and success and error would become the same
+   thing. Both survive as glyphs; this keeps the ring visible too. */
+@media (forced-colors: active) {
+    [data-bey-status="success"],
+    [data-bey-status="error"] {
+        --bey-status: CanvasText;
+    }
+}
+
+/* The shared loading mark. Each component sets its size. A spinner is the only
+   sign that work is happening, so reduce-motion slows it rather than stopping it. */
+.beySpinner {
+    display: block;
+    box-sizing: border-box;
+    border-radius: var(--radius-circle);
+    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    /* About one turn a second: steady, not frantic. */
+    animation: beySpin calc(var(--duration-very-slow) * 1.6) linear infinite;
+}
+
+@keyframes beySpin {
+    to { transform: rotate(360deg); }
+}
+
+html[data-reduce-motion] .beySpinner {
+    animation-duration: calc(var(--duration-very-slow) * 3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beySpinner {
+        animation-duration: calc(var(--duration-very-slow) * 3);
+    }
+}
+
+/* Forced colours paint every side of the ring alike, and a uniform ring looks
+   still. Draw the arc alone so it visibly turns. */
+@media (forced-colors: active) {
+    .beySpinner {
+        border-width: 2px 0 0;
+    }
+}

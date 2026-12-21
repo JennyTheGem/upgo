@@ -1,0 +1,226 @@
+/* physical-file: the x axis is placed by data position, never mirrored. */
+.beyLineChart {
+    --bey-line-chart-color: var(--color-accent-solid);
+    --bey-line-chart-width: 2px;
+    --bey-line-chart-area: 0.28;
+    --bey-line-chart-draw: calc(var(--duration-very-slow) * 1.6);
+    --bey-line-chart-dot: calc(var(--bey-line-chart-width) * 4);
+
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 8rem;
+    border-radius: var(--radius-xs);
+}
+
+.beyLineChart--interactive {
+    cursor: crosshair;
+    /* Vertical drags still scroll the page, sideways ones scrub. */
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.beyLineChart--interactive:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--gap-xs);
+}
+
+.beyLineChart__plot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* A line along the top or bottom edge keeps its full stroke. */
+    overflow: visible;
+}
+
+.beyLineChart__line {
+    fill: none;
+    stroke: var(--bey-line-chart-color);
+    stroke-width: var(--bey-line-chart-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.beyLineChart__fadeTop {
+    stop-color: var(--bey-line-chart-color);
+    stop-opacity: var(--bey-line-chart-area);
+}
+
+.beyLineChart__fadeBottom {
+    stop-color: var(--bey-line-chart-color);
+    stop-opacity: 0;
+}
+
+.beyLineChart__guide {
+    stroke: var(--color-divider);
+    stroke-width: 1px;
+    stroke-dasharray: 4 4;
+}
+
+/* Overlay pieces sit at --bey-x and --bey-y, both 0 to 100 across the box. */
+.beyLineChart__dot,
+.beyLineChart__cursor,
+.beyLineChart__readout {
+    position: absolute;
+    left: calc(var(--bey-x) * 1%);
+    pointer-events: none;
+}
+
+.beyLineChart__dot {
+    top: calc(var(--bey-y) * 1%);
+    box-sizing: content-box;
+    width: var(--bey-line-chart-dot);
+    height: var(--bey-line-chart-dot);
+    border: var(--bey-line-chart-width) solid var(--color-background);
+    border-radius: var(--radius-circle);
+    background: var(--bey-line-chart-color);
+    translate: -50% -50%;
+}
+
+.beyLineChart__cursor {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-divider);
+    translate: -50% 0;
+}
+
+.beyLineChart__dot,
+.beyLineChart__cursor,
+.beyLineChart__readout {
+    transition: left var(--duration-instant) var(--ease-out), top var(--duration-instant) var(--ease-out), translate var(--duration-instant) var(--ease-out);
+}
+
+/* The end dot rides the springs, so a CSS glide would trail them. */
+.beyLineChart__dot--end {
+    transition: none;
+}
+
+/* Above the chart, sliding from left aligned at the start to right aligned at the end. */
+.beyLineChart__readout {
+    bottom: calc(100% + var(--gap-sm));
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: baseline;
+    padding: var(--padding-xs) var(--padding-sm);
+    border: var(--surface-border-width) solid var(--surface-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-ui);
+    box-shadow: var(--shadow-md);
+    white-space: nowrap;
+    translate: calc(var(--bey-x) * -1%) 0;
+}
+
+.beyLineChart__value {
+    color: var(--color-foreground);
+    font-size: var(--text-control);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.beyLineChart__point {
+    color: var(--color-fg-secondary);
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+}
+
+/* Draws in from the left once in view, then the last value's dot lands. */
+.beyLineChart[data-state] .beyLineChart__plot {
+    transition: clip-path var(--bey-line-chart-draw) var(--ease-out-strong);
+}
+
+.beyLineChart[data-state="hidden"] .beyLineChart__plot {
+    clip-path: inset(-50% calc(100% + 2 * var(--bey-line-chart-width)) -50% -50%);
+}
+
+.beyLineChart[data-state="shown"] .beyLineChart__plot {
+    clip-path: inset(-50%);
+}
+
+.beyLineChart[data-state="hidden"] .beyLineChart__dot--end {
+    opacity: 0;
+}
+
+.beyLineChart[data-state="shown"] .beyLineChart__dot--end {
+    transition: opacity var(--duration-fast) var(--ease-out) var(--bey-line-chart-draw);
+}
+
+/* No wipe and no gliding, only a short fade. */
+html[data-reduce-motion] .beyLineChart[data-state] .beyLineChart__plot {
+    clip-path: none;
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyLineChart[data-state="hidden"] .beyLineChart__plot {
+    opacity: 0;
+}
+
+html[data-reduce-motion] .beyLineChart__dot,
+html[data-reduce-motion] .beyLineChart__cursor,
+html[data-reduce-motion] .beyLineChart__readout,
+html[data-reduce-motion] .beyLineChart[data-state] .beyLineChart__dot--end {
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyLineChart[data-state] .beyLineChart__plot {
+        clip-path: none;
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyLineChart[data-state="hidden"] .beyLineChart__plot {
+        opacity: 0;
+    }
+
+    html:not([data-full-motion]) .beyLineChart__dot,
+    html:not([data-full-motion]) .beyLineChart__cursor,
+    html:not([data-full-motion]) .beyLineChart__readout,
+    html:not([data-full-motion]) .beyLineChart[data-state] .beyLineChart__dot--end {
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+}
+
+/* Printed, or with no script to draw it, the line is simply there.
+   !important: the hidden and reduce motion rules above weigh more. */
+@media print, (scripting: none) {
+    .beyLineChart[data-state] :is(.beyLineChart__plot, .beyLineChart__dot--end) {
+        clip-path: none !important;
+        opacity: 1 !important;
+    }
+}
+
+html[data-reduce-transparency] .beyLineChart__area {
+    display: none;
+}
+
+/* Forced colours strip fills and backgrounds, so each piece names its system colour. */
+@media (forced-colors: active) {
+    .beyLineChart__line {
+        stroke: CanvasText;
+    }
+
+    .beyLineChart__guide {
+        stroke: GrayText;
+    }
+
+    .beyLineChart__area {
+        display: none;
+    }
+
+    .beyLineChart__dot,
+    .beyLineChart__cursor {
+        forced-color-adjust: none;
+        background: CanvasText;
+        border-color: Canvas;
+    }
+
+    .beyLineChart__readout {
+        border: 1px solid CanvasText !important;
+    }
+
+    .beyLineChart__point {
+        color: CanvasText;
+    }
+}

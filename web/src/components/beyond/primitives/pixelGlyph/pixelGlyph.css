@@ -1,0 +1,57 @@
+/* A grid of square cells. Script writes --bey-pixel-lit, 0 to 1, on each cell every frame. */
+.beyPixel {
+    --bey-pixel-ink: var(--color-accent-secondary);
+    --bey-pixel-success: var(--color-success);
+    --bey-pixel-danger: var(--color-danger);
+    --bey-pixel-warning: var(--color-warning);
+    /* The hottest cells turn toward this. */
+    --bey-pixel-hot: var(--color-foreground);
+    /* How bright an unlit cell stays, so the grid always reads as one glyph. */
+    --bey-pixel-rest: 0.14;
+    --bey-pixel-gap: calc(var(--bey-pixel-size) * 0.07);
+    --bey-pixel-cell: calc((var(--bey-pixel-size) - var(--bey-pixel-gap) * (var(--bey-pixel-n) - 1)) / var(--bey-pixel-n));
+
+    display: inline-grid;
+    flex-shrink: 0;
+    grid-template-columns: repeat(var(--bey-pixel-n), var(--bey-pixel-cell));
+    gap: var(--bey-pixel-gap);
+    inline-size: var(--bey-pixel-size);
+    block-size: var(--bey-pixel-size);
+    vertical-align: middle;
+    color: var(--bey-pixel-ink);
+    /* A soft halo in the ink. */
+    filter: drop-shadow(0 0 calc(var(--bey-pixel-size) * 0.12) color-mix(in oklab, currentColor 70%, transparent));
+    transition: color var(--duration-default) ease-out;
+}
+
+.beyPixel[data-tone="success"] { color: var(--bey-pixel-success); }
+.beyPixel[data-tone="danger"] { color: var(--bey-pixel-danger); }
+.beyPixel[data-tone="warning"] { color: var(--bey-pixel-warning); }
+.beyPixel[data-tone="quiet"] { color: color-mix(in oklab, var(--bey-pixel-ink) 60%, var(--bey-pixel-hot)); }
+
+.beyPixel-cell {
+    --bey-pixel-lit: 0;
+    inline-size: 0;
+    block-size: 0;
+    /* Drawn as a border, so forced colours keep the cells. */
+    border: calc(var(--bey-pixel-cell) / 2) solid;
+    color: color-mix(in oklab, currentColor, var(--bey-pixel-hot) calc(var(--bey-pixel-lit) * 30%));
+    opacity: calc(var(--bey-pixel-rest) + (1 - var(--bey-pixel-rest)) * var(--bey-pixel-lit));
+}
+
+@media (forced-colors: active) {
+    .beyPixel {
+        filter: none;
+    }
+}
+
+/* Reduce motion: script holds one frame; only the colour fades. */
+html[data-reduce-motion] .beyPixel {
+    transition: color var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyPixel {
+        transition: color var(--duration-reduced);
+    }
+}

@@ -1,0 +1,108 @@
+.beyBadge {
+    /* The tone paints the dot, the edge and a light tint. The text stays the foreground.
+       The tint is mixed into the page colour, so it stays solid over glass or images. */
+    --bey-badge-tone: var(--color-fg-secondary);
+    --bey-badge-fill: color-mix(in srgb, var(--bey-badge-tone) 14%, var(--color-background));
+    --bey-badge-fg: var(--color-foreground);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: var(--padding-2xs) var(--padding-sm);
+    border: 1px solid color-mix(in srgb, var(--bey-badge-tone) 40%, transparent);
+    border-radius: var(--radius-pill);
+    background-color: var(--bey-badge-fill);
+    color: var(--bey-badge-fg);
+    font-size: var(--text-control);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    white-space: nowrap;
+    vertical-align: middle;
+    transition: background-color var(--duration-fast) var(--ease-default),
+                border-color var(--duration-fast) var(--ease-default),
+                color var(--duration-fast) var(--ease-default);
+}
+
+.beyBadge--sm {
+    padding: 0 var(--padding-xs);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
+.beyBadge--neutral { --bey-badge-fill: color-mix(in srgb, var(--color-foreground) 9%, var(--color-background)); }
+.beyBadge--success { --bey-badge-tone: var(--color-success); }
+.beyBadge--warning { --bey-badge-tone: var(--color-warning); }
+.beyBadge--danger  { --bey-badge-tone: var(--color-danger); }
+
+/* Solid, so it reads as the loud one. */
+.beyBadge--accent {
+    --bey-badge-tone: var(--color-accent-strong);
+    --bey-badge-fill: var(--color-accent-strong);
+    --bey-badge-fg: var(--color-on-accent);
+}
+
+.beyBadge__dot {
+    width: 0.5em;
+    height: 0.5em;
+    flex-shrink: 0;
+    border-radius: var(--radius-circle);
+    background-color: var(--bey-badge-tone);
+    transition: background-color var(--duration-fast) var(--ease-default);
+}
+
+.beyBadge--accent .beyBadge__dot {
+    background-color: var(--bey-badge-fg);
+}
+
+.beyBadge__dot--pulse {
+    animation: beyBadgePulse calc(var(--duration-very-slow) * 4) var(--ease-default) infinite;
+}
+
+@keyframes beyBadgePulse {
+    50% { opacity: 0.35; }
+}
+
+.beyBadge__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.beyBadge__icon > * {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+/* An endless pulse is never a short fade, so it stops outright. Tone changes still fade, briefly. */
+html[data-reduce-motion] .beyBadge__dot--pulse {
+    animation: none;
+}
+
+html[data-reduce-motion] .beyBadge,
+html[data-reduce-motion] .beyBadge__dot {
+    transition: background-color var(--duration-reduced) var(--ease-default),
+                border-color var(--duration-reduced) var(--ease-default),
+                color var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyBadge__dot--pulse {
+        animation: none;
+    }
+
+    html:not([data-full-motion]) .beyBadge,
+    html:not([data-full-motion]) .beyBadge__dot {
+        transition: background-color var(--duration-reduced) var(--ease-default),
+                    border-color var(--duration-reduced) var(--ease-default),
+                    color var(--duration-reduced) var(--ease-default);
+    }
+}
+
+/* Forced colours strip the fill, so the dot is painted in the text colour. Matches the accent dot's weight. */
+@media (forced-colors: active) {
+    .beyBadge .beyBadge__dot {
+        background-color: CanvasText;
+    }
+}

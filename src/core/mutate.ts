@@ -1,3 +1,4 @@
+import type { ITEM_CLEARABLE } from "./api.ts"
 import type { GoalsFile, Item, Section, Status, Suggestion, Trap } from "./schema.ts"
 import { isOpenStatus, isWorking } from "./vocab.ts"
 import { didYouMean, resolveId } from "./similar.ts"
@@ -80,6 +81,19 @@ export function editItem(file: GoalsFile, id: string, patch: ItemPatch, day: str
     return f
 }
 
+// The fields that are set, plus null for each cleared one.
+export function patchOf<P extends object>(fields: Partial<P>, clear: readonly (keyof P)[]): P {
+    const set = Object.entries(fields).filter(([, v]) => v !== undefined)
+    if (!set.length && !clear.length) throw new UpgoError("nothing to change")
+    return Object.fromEntries([...set, ...clear.map((k) => [k, null])]) as P
+}
+
+// As `upgo edit`: a given pointer key replaces only that key, and clearing beats setting.
+export function editFields(file: GoalsFile, id: string, fields: ItemPatch, clear: readonly (typeof ITEM_CLEARABLE)[number][], day: string): GoalsFile {
+    const pointers = fields.pointers && { ...file.items[indexOf(file, id)].pointers, ...fields.pointers }
+    return editItem(file, id, patchOf<ItemPatch>({ ...fields, pointers }, clear), day)
+}
+
 export function setStatus(file: GoalsFile, id: string, status: Status, note: string | undefined, day: string): GoalsFile {
     if (status === "dropped" && !note?.trim()) throw new UpgoError("dropping an item needs a reason")
     const patch: ItemPatch = { status }
@@ -128,10 +142,10 @@ export function moveItem(file: GoalsFile, id: string, to: Position, day: string)
     return f
 }
 
-// One step up or down among the items of its own section, optionally only counting `visible` ones.
-export function nudgeItem(file: GoalsFile, id: string, dir: "up" | "down", visible?: Set<string>): GoalsFile {
+// One step up or down among the items of its own section.
+export function nudgeItem(file: GoalsFile, id: string, dir: "up" | "down"): GoalsFile {
     const item = file.items[indexOf(file, id)]
-    const peers = file.items.filter((i) => i.section === item.section && (i.id === id || !visible || visible.has(i.id)))
+    const peers = file.items.filter((i) => i.section === item.section)
     const at = peers.findIndex((i) => i.id === id)
     const neighbor = peers[dir === "up" ? at - 1 : at + 1]
     if (!neighbor) return file
@@ -173,7 +187,7 @@ export function deleteSection(file: GoalsFile, n: number): GoalsFile {
     return f
 }
 
-// `at`: index to insert at (an undone delete goes back to its spot), else the end.
+// Last, unless `at` gives an index.
 export function addTrap(file: GoalsFile, trap: Omit<Trap, "id"> & { id?: string }, at = file.traps.length): { file: GoalsFile; id: string } {
     const f = clone(file)
     const taken = new Set(f.traps.map((t) => t.id))
@@ -183,11 +197,12 @@ export function addTrap(file: GoalsFile, trap: Omit<Trap, "id"> & { id?: string 
     return { file: f, id }
 }
 
-export function editTrap(file: GoalsFile, id: string, patch: { title?: string; body?: string | null }): GoalsFile {
+// An empty body clears it.
+export function editTrap(file: GoalsFile, id: string, patch: { title?: string; body?: string }): GoalsFile {
     const f = clone(file)
     const i = f.traps.findIndex((t) => t.id === id)
     if (i < 0) throw new UpgoError(`no trap \`${id}\` in ${f.project}`)
-    f.traps[i] = applyPatch(f.traps[i], patch)
+    f.traps[i] = applyPatch(f.traps[i], { ...patch, body: patch.body === "" ? null : patch.body })
     return f
 }
 

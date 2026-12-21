@@ -1,0 +1,64 @@
+/* Empty state: a centred tile, a line or two, and the way to fill it. */
+
+.beyEmpty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-md);
+    padding: var(--padding-xl);
+    text-align: center;
+    color: var(--color-foreground);
+}
+
+.beyEmpty__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md);
+    font-size: 1.4rem;
+    color: var(--bey-empty-tone, var(--color-fg-secondary));
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.beyEmpty__icon svg {
+    width: 1em;
+    height: 1em;
+}
+
+.beyEmpty__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    max-width: 40ch;
+}
+
+.beyEmpty__title {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.beyEmpty__description {
+    margin: 0;
+    font-size: var(--text-control);
+    line-height: 1.45;
+    color: var(--color-fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+.beyEmpty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap-sm);
+}
+
+@media (forced-colors: active) {
+    .beyEmpty__icon {
+        border: 1px solid CanvasText;
+    }
+}

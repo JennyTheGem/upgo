@@ -1,0 +1,148 @@
+/* A thin strip with a hairline down the middle and a grip pill on it. */
+.beyResize {
+    --bey-resize-line: var(--color-divider);
+    --bey-resize-grip: var(--color-track);
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    justify-self: stretch;
+    box-sizing: border-box;
+    border-radius: var(--radius-xs);
+    background: linear-gradient(var(--bey-resize-line), var(--bey-resize-line)) center / 1px 100% no-repeat;
+    touch-action: none;
+    user-select: none;
+    cursor: col-resize;
+}
+
+.beyResize[data-orientation="vertical"] {
+    inline-size: var(--gap-sm);
+}
+
+.beyResize[data-orientation="horizontal"] {
+    block-size: var(--gap-sm);
+    background-size: 100% 1px;
+    cursor: row-resize;
+}
+
+/* The hit area reaches past the strip, over the panes' edges, without taking room. */
+.beyResize::before {
+    content: "";
+    position: absolute;
+    inset: 0 -4px;
+}
+
+.beyResize[data-orientation="horizontal"]::before {
+    inset: -4px 0;
+}
+
+.beyResize::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: var(--bey-resize-grip);
+    translate: -50% -50%;
+    transition: scale var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-default);
+}
+
+.beyResize[data-orientation="horizontal"]::after {
+    width: 32px;
+    height: 4px;
+}
+
+/* Hover, a drag or keyboard focus light the grip and grow it along the line. */
+.beyResize:not(.deactive):is(:hover, :focus-visible, .beyResize--dragging) {
+    --bey-resize-grip: var(--color-foreground);
+}
+
+.beyResize:not(.deactive):is(:hover, :focus-visible)::after {
+    scale: 1 1.5;
+}
+
+.beyResize[data-orientation="horizontal"]:not(.deactive):is(:hover, :focus-visible)::after {
+    scale: 1.5 1;
+}
+
+.beyResize.beyResize--dragging::after {
+    scale: 1.25 1.75;
+}
+
+.beyResize[data-orientation="horizontal"].beyResize--dragging::after {
+    scale: 1.75 1.25;
+}
+
+.beyResize:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-focus-ring);
+}
+
+/* The pointer keeps its resize cursor and selects no text anywhere while dragging. */
+html:has(.beyResize--dragging[data-orientation="vertical"]) {
+    cursor: col-resize;
+    user-select: none;
+}
+
+html:has(.beyResize--dragging[data-orientation="horizontal"]) {
+    cursor: row-resize;
+    user-select: none;
+}
+
+/* Touch has no hover: a 44px target, overlapping the panes, and a grip a thumb can see. */
+@media (pointer: coarse) {
+    .beyResize::before {
+        inset: 0 calc(50% - 22px);
+    }
+
+    .beyResize[data-orientation="horizontal"]::before {
+        inset: calc(50% - 22px) 0;
+    }
+
+    .beyResize::after {
+        scale: 1 1.5;
+    }
+
+    .beyResize[data-orientation="horizontal"]::after {
+        scale: 1.5 1;
+    }
+}
+
+/* Reduce motion: the grip changes size at once, its colour still fades. */
+html[data-reduce-motion] .beyResize::after {
+    transition: background-color var(--duration-reduced);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyResize::after {
+        transition: background-color var(--duration-reduced);
+    }
+}
+
+/* forced-colors strips backgrounds, which is all the line and the grip are. */
+@media (forced-colors: active) {
+    .beyResize,
+    .beyResize::after {
+        forced-color-adjust: none;
+    }
+
+    .beyResize {
+        --bey-resize-line: CanvasText;
+        --bey-resize-grip: CanvasText;
+    }
+
+    .beyResize:not(.deactive):is(:hover, :focus-visible, .beyResize--dragging) {
+        --bey-resize-grip: Highlight;
+    }
+
+    .beyResize.deactive {
+        --bey-resize-line: GrayText;
+        --bey-resize-grip: GrayText;
+    }
+
+    .beyResize:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}

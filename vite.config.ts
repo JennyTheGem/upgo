@@ -8,7 +8,8 @@ const SERVER = `http://127.0.0.1:${process.env.UPGO_PORT || 4141}`
 export default defineConfig({
     root: "web",
     plugins: [react()],
-    build: { outDir: "dist", emptyOutDir: true },
+    // Served from localhost, so one bigger chunk is fine.
+    build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 900 },
     server: { proxy: { "/api": { target: SERVER } } },
     test: {
         root: ".",

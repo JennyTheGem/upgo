@@ -1,0 +1,145 @@
+/* Dialog. The layer covers the viewport and centres the card over a scrim. */
+
+.beyDialog {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: grid;
+    place-items: center;
+    padding:
+        max(var(--padding-lg), var(--safe-top))
+        max(var(--padding-lg), var(--safe-right))
+        max(var(--padding-lg), var(--safe-bottom))
+        max(var(--padding-lg), var(--safe-left));
+    box-sizing: border-box;
+}
+
+/* In an OverlayFrame the card fits the frame, not the screen. */
+.beyOverlayFrame .beyDialog .beyDialog__card {
+    max-height: 100%;
+}
+
+/* Fading out: the page underneath takes clicks again at once. */
+.beyDialog--closing {
+    pointer-events: none;
+}
+
+.beyDialog__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--color-scrim);
+}
+
+/* Two classes, so these win over .ui-content-container whichever stylesheet loads first. */
+.beyDialog .beyDialog__card {
+    /* Opaque enough to read over anything the scrim dims. */
+    --surface-paint: var(--color-ui);
+    --surface-filter: var(--panel-filter);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    width: min(100%, 440px);
+    max-height: calc(100dvh - 2 * var(--padding-lg));
+    padding: var(--padding-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    /* Long content scrolls inside the card instead of pushing the buttons off screen. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-foreground);
+}
+
+/* Focused only as a fallback when nothing inside can take focus. */
+.beyDialog__card:focus-visible {
+    outline: none;
+}
+
+.beyDialog__card--danger {
+    --bey-dialog-accent: var(--color-danger);
+}
+
+.beyDialog__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap-md);
+    min-width: 0;
+}
+
+.beyDialog__icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    font-size: 1.15rem;
+    color: var(--bey-dialog-accent, var(--color-accent-solid));
+    background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.beyDialog__icon svg {
+    width: 1em;
+    height: 1em;
+}
+
+.beyDialog__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    min-width: 0;
+    /* Lines up with the middle of the icon tile when the title is one line. */
+    padding-top: var(--padding-2xs);
+}
+
+/* A pasted name or a path has no spaces to break on. */
+.beyDialog__title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+}
+
+.beyDialog__description {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--color-fg-secondary);
+    overflow-wrap: anywhere;
+}
+
+.beyDialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--gap-sm);
+}
+
+/* Phone: the card sits at the bottom, in thumb reach, and grows up out of it.
+   The actions become two full thumb targets instead of two small ones in the corner. */
+@media (max-width: 479px) {
+    .beyDialog {
+        place-items: end center;
+    }
+
+    .beyDialog .beyDialog__card {
+        transform-origin: bottom center;
+    }
+
+    .beyDialog__actions > * {
+        flex: 1 1 0;
+    }
+
+    /* Three answers do not fit side by side, so they stack, each a full thumb target. */
+    .beyDialog__actions.beyDialog__actions--stack {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .beyDialog__actions.beyDialog__actions--stack > * {
+        flex: none;
+    }
+}

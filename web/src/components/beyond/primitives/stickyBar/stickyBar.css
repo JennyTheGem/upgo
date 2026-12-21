@@ -1,0 +1,77 @@
+/* Sticky bar. StickyBar.tsx sets data-stuck once content scrolls under the bar.
+   It sticks 1px past the offset, so a stuck bar is clipped there and its observer can tell. */
+
+.beySticky {
+    --bey-sticky-offset: 0px;
+
+    position: sticky;
+    top: calc(var(--bey-sticky-offset) - 1px);
+    z-index: var(--z-card);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-sm);
+    padding: var(--padding-sm) var(--padding-md);
+    color: var(--color-foreground);
+}
+
+.beySticky[data-edge="bottom"] {
+    top: auto;
+    bottom: calc(var(--bey-sticky-offset) - 1px);
+}
+
+.beySticky[data-safe-area] {
+    padding-inline: max(var(--padding-md), var(--safe-left)) max(var(--padding-md), var(--safe-right));
+}
+
+.beySticky[data-safe-area][data-edge="top"] {
+    padding-top: max(var(--padding-sm), var(--safe-top));
+}
+
+.beySticky[data-safe-area][data-edge="bottom"] {
+    padding-bottom: max(var(--padding-sm), var(--safe-bottom));
+}
+
+/* The shared surface, so reduce transparency, high contrast and forced colours reach it.
+   Two classes, so these win over .ui-content-container whichever stylesheet loads first. */
+.beySticky > .ui-content-container.beySticky__surface {
+    --surface-paint: var(--surface-chrome);
+    --surface-filter: var(--panel-filter);
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 0;
+    border-width: 0;
+    /* The same hairline as a Divider, which high contrast already strengthens. */
+    border-color: var(--color-divider);
+    border-radius: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-medium) var(--ease-default);
+}
+
+/* Only the edge that meets the content gets the hairline. */
+.beySticky[data-edge="top"] > .beySticky__surface.ui-content-container {
+    border-bottom-width: var(--surface-border-width);
+    box-shadow: var(--shadow-sm);
+}
+
+.beySticky[data-edge="bottom"] > .beySticky__surface.ui-content-container {
+    border-top-width: var(--surface-border-width);
+}
+
+.beySticky[data-stuck] > .beySticky__surface {
+    opacity: 1;
+}
+
+html[data-reduce-motion] .beySticky > .beySticky__surface {
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beySticky > .beySticky__surface {
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+}

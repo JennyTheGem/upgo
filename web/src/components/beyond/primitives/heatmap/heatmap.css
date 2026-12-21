@@ -1,0 +1,314 @@
+.beyHeatmap {
+    --bey-heatmap-color: var(--color-accent-solid);
+    --bey-heatmap-empty: var(--fill-subtle-hover);
+    /* How strong the weakest shaded level is, 0 to 1. */
+    --bey-heatmap-floor: 0.22;
+    --bey-heatmap-cell: 0.75rem;
+    --bey-heatmap-track: var(--bey-heatmap-cell);
+    --bey-heatmap-gap: calc(var(--gap-xs) * 0.75);
+    --bey-heatmap-sweep: var(--duration-very-slow);
+    --bey-heatmap-press: 0.85;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.beyHeatmap--matrix {
+    --bey-heatmap-cell: 1.75rem;
+    --bey-heatmap-track: minmax(var(--bey-heatmap-cell), 1fr);
+}
+
+/* A finger needs bigger days. The grid scrolls, so the year still fits. */
+@media (pointer: coarse) {
+    .beyHeatmap--calendar {
+        --bey-heatmap-cell: 1rem;
+    }
+}
+
+/* The row labels and the scroll box share one row rhythm: the same padding, row height and gap. */
+.beyHeatmap__body {
+    display: flex;
+    min-width: 0;
+}
+
+.beyHeatmap__side {
+    display: grid;
+    flex: none;
+    grid-auto-rows: var(--bey-heatmap-cell);
+    row-gap: var(--bey-heatmap-gap);
+    padding-block: var(--gap-xs);
+    padding-inline-end: var(--gap-xs);
+}
+
+/* One column template shared by the month row, the header row and every grid row. */
+.beyHeatmap__scroll {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(var(--bey-heatmap-columns), var(--bey-heatmap-track));
+    gap: var(--bey-heatmap-gap);
+    min-width: 0;
+    /* Room for the focus ring, which the scroll box would clip. */
+    padding: var(--gap-xs);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    /* Sideways drags scroll the grid, vertical ones the page, pinch still zooms, taps land at once. */
+    touch-action: manipulation;
+    scrollbar-width: thin;
+}
+
+.beyHeatmap__months,
+.beyHeatmap__grid,
+.beyHeatmap__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+}
+
+.beyHeatmap__months {
+    height: var(--bey-heatmap-cell);
+}
+
+.beyHeatmap__grid {
+    grid-auto-rows: var(--bey-heatmap-cell);
+    row-gap: var(--bey-heatmap-gap);
+}
+
+/* Holds the screen reader row header, which takes no column. */
+.beyHeatmap__row {
+    position: relative;
+}
+
+.beyHeatmap__label {
+    overflow: hidden;
+    color: var(--color-fg-secondary);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: var(--bey-heatmap-cell);
+    white-space: nowrap;
+}
+
+.beyHeatmap--matrix .beyHeatmap__label {
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.beyHeatmap__column {
+    text-align: center;
+    text-overflow: ellipsis;
+}
+
+.beyHeatmap__cell,
+.beyHeatmap__swatch {
+    box-sizing: border-box;
+    height: var(--bey-heatmap-cell);
+    border-radius: var(--radius-2xs);
+    background: var(--bey-heatmap-empty);
+}
+
+.beyHeatmap__cell:not([data-level="0"]),
+.beyHeatmap__swatch:not([data-level="0"]) {
+    background: color-mix(in srgb, var(--bey-heatmap-color) calc((var(--bey-heatmap-floor) + (1 - var(--bey-heatmap-floor)) * var(--bey-heatmap-t)) * 100%), var(--bey-heatmap-empty));
+}
+
+.beyHeatmap__cell {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--duration-fast) var(--ease-out-strong);
+}
+
+.beyHeatmap__cell--out {
+    background: none;
+}
+
+.beyHeatmap--selectable .beyHeatmap__cell:not(.beyHeatmap__cell--out) {
+    cursor: pointer;
+}
+
+/* Shows on press-down. transform, not scale, so the fade in delay never holds it back. */
+.beyHeatmap--selectable .beyHeatmap__cell:not(.beyHeatmap__cell--out):active {
+    transform: scale(var(--bey-heatmap-press));
+}
+
+.beyHeatmap__cell[data-shown] {
+    z-index: 1;
+    outline: 1px solid var(--color-foreground);
+    outline-offset: 1px;
+}
+
+/* Offset into the gap, so the ring keeps its contrast on the strongest shade. */
+.beyHeatmap__cell:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 1px;
+}
+
+.beyHeatmap__legend {
+    display: flex;
+    gap: var(--bey-heatmap-gap);
+    align-items: center;
+    align-self: flex-end;
+    padding-inline: var(--gap-xs);
+}
+
+.beyHeatmap__legend .beyHeatmap__label:first-child {
+    margin-inline-end: var(--gap-xs);
+}
+
+.beyHeatmap__legend .beyHeatmap__label:last-child {
+    margin-inline-start: var(--gap-xs);
+}
+
+.beyHeatmap__swatch {
+    position: relative;
+    width: var(--bey-heatmap-cell);
+}
+
+.beyHeatmap--matrix .beyHeatmap__swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+/* Above the cell it reads, sliding from left aligned at the start to right aligned at the end.
+   Placed by translate alone, so gliding between cells stays on the compositor. */
+.beyHeatmap__readout {
+    --bey-y-px: calc(var(--bey-y, 0) * 1px - var(--gap-xs));
+
+    position: absolute;
+    top: 0;
+    left: 0; /* physical: placed by pointer x and y */
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--gap-sm);
+    align-items: baseline;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: var(--padding-xs) var(--padding-sm);
+    border: var(--surface-border-width) solid var(--surface-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-ui);
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+    opacity: 0;
+    translate: calc(var(--bey-x, 0) * 1px - var(--bey-f, 0.5) * 100%) calc(var(--bey-y-px) - 100%);
+    transition: opacity var(--duration-fast) var(--ease-out), translate var(--duration-instant) var(--ease-out);
+}
+
+.beyHeatmap__readout[data-side="below"] {
+    --bey-y-px: calc(var(--bey-y, 0) * 1px + var(--gap-xs));
+    translate: calc(var(--bey-x, 0) * 1px - var(--bey-f, 0.5) * 100%) var(--bey-y-px);
+}
+
+.beyHeatmap__readout[data-open] {
+    opacity: 1;
+}
+
+.beyHeatmap__value,
+.beyHeatmap__point {
+    white-space: nowrap;
+}
+
+.beyHeatmap__value {
+    color: var(--color-foreground);
+    font-size: var(--text-control);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.beyHeatmap__point {
+    color: var(--color-fg-secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+}
+
+/* Cells fade in once in view, sweeping from the edge that shows first. The press keeps no delay. */
+.beyHeatmap[data-state] .beyHeatmap__cell {
+    --bey-heatmap-delay: calc(var(--bey-heatmap-d, 0) * var(--bey-heatmap-sweep));
+
+    transition: opacity var(--duration-medium) var(--ease-out) var(--bey-heatmap-delay), scale var(--duration-medium) var(--ease-out-strong) var(--bey-heatmap-delay), transform var(--duration-fast) var(--ease-out-strong);
+}
+
+.beyHeatmap[data-state="hidden"] .beyHeatmap__cell {
+    opacity: 0;
+    scale: 0.6;
+}
+
+html[data-reduce-motion] .beyHeatmap__cell,
+html[data-reduce-motion] .beyHeatmap[data-state] .beyHeatmap__cell {
+    scale: none;
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyHeatmap--selectable .beyHeatmap__cell:active {
+    transform: none;
+}
+
+html[data-reduce-motion] .beyHeatmap__readout {
+    transition: opacity var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyHeatmap__cell,
+    html:not([data-full-motion]) .beyHeatmap[data-state] .beyHeatmap__cell {
+        scale: none;
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyHeatmap--selectable .beyHeatmap__cell:not(.beyHeatmap__cell--out):active {
+        transform: none;
+    }
+
+    html:not([data-full-motion]) .beyHeatmap__readout {
+        transition: opacity var(--duration-reduced) var(--ease-default);
+    }
+}
+
+@media print, (scripting: none) {
+    .beyHeatmap[data-state] .beyHeatmap__cell {
+        opacity: 1 !important;
+        scale: none !important;
+    }
+}
+
+/* Forced colours strip fills, so the levels become a ramp from the page to the text colour. */
+@media (forced-colors: active) {
+    .beyHeatmap__cell,
+    .beyHeatmap__swatch {
+        forced-color-adjust: none;
+        border: 1px solid GrayText;
+        background: Canvas !important;
+    }
+
+    .beyHeatmap__cell:not([data-level="0"]),
+    .beyHeatmap__swatch:not([data-level="0"]) {
+        border-color: CanvasText;
+        background: color-mix(in srgb, CanvasText calc((0.2 + 0.8 * var(--bey-heatmap-t)) * 100%), Canvas) !important;
+    }
+
+    .beyHeatmap__cell--out {
+        border-color: transparent;
+    }
+
+    .beyHeatmap__cell[data-shown] {
+        outline-color: CanvasText;
+    }
+
+    .beyHeatmap__cell:focus-visible {
+        outline-color: Highlight;
+    }
+
+    .beyHeatmap__readout {
+        border: 1px solid CanvasText !important;
+    }
+
+    .beyHeatmap__label,
+    .beyHeatmap__point {
+        color: CanvasText;
+    }
+}

@@ -1,0 +1,171 @@
+/* Scroll area. The viewport scrolls natively; ScrollArea.tsx sizes and places each thumb and sets
+   data-overflow-*, data-active (recent scroll or pointer move) and data-dragging on the root. */
+
+.beyScrollArea {
+    /* Thumb thickness at rest and under the pointer. */
+    --bey-scroll-thumb: 6px;
+    --bey-scroll-thumb-grown: 10px;
+    --bey-scroll-bar: calc(var(--bey-scroll-thumb-grown) + 2 * var(--padding-2xs));
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.beyScrollArea__viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    border-radius: inherit;
+}
+
+.beyScrollArea[data-axis="y"] > .beyScrollArea__viewport { overflow: hidden auto; }
+.beyScrollArea[data-axis="x"] > .beyScrollArea__viewport { overflow: auto hidden; }
+
+.beyScrollArea__viewport:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -2px;
+}
+
+/* Its own block, so child margins stay inside the measured scroll size. */
+.beyScrollArea__content {
+    display: flow-root;
+}
+
+.beyScrollArea:not([data-axis="y"]) .beyScrollArea__content {
+    width: max-content;
+    min-width: 100%;
+}
+
+/* The native bar by default: touch, a pen with no fine pointer, and forced colours keep it. */
+.beyScrollArea__bar {
+    display: none;
+}
+
+/* A fine pointer gets the overlay bar instead. Forced colours keep the native one, in system colours. */
+@media (pointer: fine) and (forced-colors: none) {
+    .beyScrollArea__viewport {
+        scrollbar-width: none;
+    }
+
+    .beyScrollArea__viewport::-webkit-scrollbar {
+        display: none;
+    }
+
+    .beyScrollArea[data-overflow-y] > .beyScrollArea__bar[data-axis="y"],
+    .beyScrollArea[data-overflow-x] > .beyScrollArea__bar[data-axis="x"] {
+        display: block;
+    }
+}
+
+.beyScrollArea__bar {
+    position: absolute;
+    z-index: 1;
+    border-radius: var(--radius-pill);
+    opacity: 0;
+    pointer-events: none;
+    /* Leaves slower than it arrives. */
+    transition: opacity var(--duration-slow) var(--ease-default),
+                background-color var(--duration-fast) var(--ease-default);
+}
+
+.beyScrollArea__bar[data-axis="y"] {
+    top: var(--padding-2xs);
+    bottom: var(--padding-2xs);
+    inset-inline-end: 0;
+    width: var(--bey-scroll-bar);
+}
+
+.beyScrollArea__bar[data-axis="x"] {
+    inset-inline: var(--padding-2xs);
+    bottom: 0;
+    height: var(--bey-scroll-bar);
+}
+
+/* Both bars showing: the vertical one stops short of the horizontal one. */
+.beyScrollArea[data-overflow-x] > .beyScrollArea__bar[data-axis="y"] {
+    bottom: var(--bey-scroll-bar);
+}
+
+.beyScrollArea[data-active] > .beyScrollArea__bar,
+.beyScrollArea[data-dragging] > .beyScrollArea__bar,
+.beyScrollArea__bar:hover {
+    opacity: 1;
+    pointer-events: auto;
+    transition-duration: var(--duration-fast);
+}
+
+/* no-forced-state: the custom bar only shows with forced colours off. */
+.beyScrollArea__bar:hover,
+.beyScrollArea[data-dragging="y"] > .beyScrollArea__bar[data-axis="y"],
+.beyScrollArea[data-dragging="x"] > .beyScrollArea__bar[data-axis="x"] {
+    background: var(--fill-subtle);
+}
+
+.beyScrollArea__thumb {
+    position: absolute;
+    top: 0;
+    left: 0; /* physical: the thumb is moved by a physical translate */
+    border-radius: var(--radius-pill);
+    background: var(--color-track);
+    transition: width var(--duration-fast) var(--ease-out),
+                height var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-default);
+}
+
+/* Pinned to the outer edge, so growing reaches inward. */
+.beyScrollArea__bar[data-axis="y"] > .beyScrollArea__thumb {
+    left: auto; /* physical: undoes the thumb rule above */
+    inset-inline-end: var(--padding-2xs);
+    width: var(--bey-scroll-thumb);
+}
+
+.beyScrollArea__bar[data-axis="x"] > .beyScrollArea__thumb {
+    top: auto;
+    bottom: var(--padding-2xs);
+    height: var(--bey-scroll-thumb);
+}
+
+/* no-forced-state: as the bar. */
+.beyScrollArea__bar[data-axis="y"]:hover > .beyScrollArea__thumb,
+.beyScrollArea[data-dragging="y"] > .beyScrollArea__bar[data-axis="y"] > .beyScrollArea__thumb {
+    width: var(--bey-scroll-thumb-grown);
+    background: var(--color-fg-secondary);
+}
+
+/* no-forced-state: as the bar. */
+.beyScrollArea__bar[data-axis="x"]:hover > .beyScrollArea__thumb,
+.beyScrollArea[data-dragging="x"] > .beyScrollArea__bar[data-axis="x"] > .beyScrollArea__thumb {
+    height: var(--bey-scroll-thumb-grown);
+    background: var(--color-fg-secondary);
+}
+
+.beyScrollArea[data-dragging] {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Reduced motion: the thumb grows at once, the bar and colours still fade briefly. */
+html[data-reduce-motion] .beyScrollArea .beyScrollArea__bar {
+    transition: opacity var(--duration-reduced) var(--ease-default),
+                background-color var(--duration-reduced) var(--ease-default);
+}
+
+html[data-reduce-motion] .beyScrollArea .beyScrollArea__thumb {
+    transition: background-color var(--duration-reduced) var(--ease-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-full-motion]) .beyScrollArea .beyScrollArea__bar {
+        transition: opacity var(--duration-reduced) var(--ease-default),
+                    background-color var(--duration-reduced) var(--ease-default);
+    }
+
+    html:not([data-full-motion]) .beyScrollArea .beyScrollArea__thumb {
+        transition: background-color var(--duration-reduced) var(--ease-default);
+    }
+}
