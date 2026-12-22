@@ -475,6 +475,33 @@
       "note": "Mod in claude-mod/, reviewed, validate + 5 tests pass."
     },
     {
+      "id": "claude-mod-desktop",
+      "section": 3,
+      "title": "Desktop look for the Claude goals pane",
+      "body": "Own layout for the Claude desktop app: progress bar, goal rows with Work on it, Done and Stop buttons, a small widget when minimized, right-click selected text to add a goal.",
+      "phase": "now",
+      "status": "done",
+      "size": "M",
+      "pointers": {
+        "files": [
+          "claude-mod/hooks/register.tsx"
+        ]
+      },
+      "created": "2026-12-22",
+      "updated": "2026-12-22",
+      "note": "App layout in claude-mod/hooks/app.tsx, state and actions in goals.ts, upgo runs through cli.ts without a shell. Not yet seen in the desktop app."
+    },
+    {
+      "id": "claude-mod-web-look",
+      "section": 3,
+      "title": "Goals pane in the desktop app looks like the web UI",
+      "phase": "now",
+      "status": "done",
+      "created": "2026-12-22",
+      "updated": "2026-12-22",
+      "note": "claude-mod/hooks/app.tsx follows web/src/upgo: Now list, stacked phase bar, sections with phase badges, ember accent, New goal"
+    },
+    {
       "id": "core-store",
       "section": 1,
       "title": "Core: zod schema, store with lock and atomic save",

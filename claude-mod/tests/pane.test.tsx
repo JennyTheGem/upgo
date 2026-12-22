@@ -39,7 +39,8 @@ function serve(on: On, disk: { text?: string; mtimeMs?: number }, reads = { n: 0
   // The engine hands paths on absolute and OS-native.
   const at = (path: string) => path.replace(/\\/g, '/').endsWith('/p/goals.json')
   on('session.root', () => ({ value: '/p/sub' }))
-  on('fs.exists', (_, e) => ({ value: at(e.path) && disk.text !== undefined }))
+  // The second path is upgo as npm installs it, see `shell`.
+  on('fs.exists', (_, e) => ({ value: (at(e.path) && disk.text !== undefined) || /npm[\\/]node_modules[\\/]@uplift-beyond[\\/]upgo[\\/]dist[\\/]cli\.js$/.test(e.path) }))
   on('fs.read', (_, e) => {
     if (!at(e.path) || disk.text === undefined) throw new Error('ENOENT')
     reads.n++
@@ -91,6 +92,36 @@ test('a malformed goals.json still draws the pane', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect(await goalKeys(ui)).toEqual(['a'])
   await ui.unmount()
+})
+
+test('the app pane survives odd values in goals.json', async ($, on) => {
+  const disk: { text?: string } = {}
+  serve(on, disk)
+  const good = { id: 'a', title: 'Ship it', phase: 'now', status: 'planned', section: 1 }
+  const files = {
+    'empty title': { items: [good, { ...good, id: 'b', title: ' ' }] },
+    'no id': { items: [good, { ...good, id: undefined }] },
+    'same id twice': { items: [good, good] },
+    'odd fields': { project: {}, items: [{ ...good, size: {}, body: {}, note: {} }] },
+    'unknown phase': { items: [good, { ...good, id: 'b', phase: 'toString' }] },
+    'same section twice': { sections: [{ n: 1, title: 'One' }, { n: 1, title: 'Two' }], items: [good] },
+  }
+  for (const surface of ['terminal', 'desktop'] as const) {
+    for (const [name, file] of Object.entries(files)) {
+      disk.text = JSON.stringify(file)
+      const ui = await $.ui.mount({ ...PANE, surface })
+      expect([surface, name, await goalKeys(ui)]).toEqual([surface, name, ['a']])
+      expect([surface, name, !!(await ui.find({ type: 'Text', text: /1 open/ }))]).toEqual([surface, name, true])
+      if (surface === 'desktop') {
+        await ui.press({ key: 'a' })
+        await ui.press({ key: 'draft:new' })
+        expect([name, !!(await ui.find({ type: 'Input', key: 'draft:title' }))]).toEqual([name, true])
+        await ui.press({ key: 'draft:cancel' })
+        await ui.press({ key: 'a' })
+      }
+      await ui.unmount()
+    }
+  }
 })
 
 test('the pane redraws when goals.json changes, not before', async ($, on) => {
@@ -182,11 +213,13 @@ test('a goal with details opens under its row and closes again', async ($, on) =
   serve(on, { text: JSON.stringify(RICH) })
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
+    // The app has no arrow: the row itself opens.
+    const key = surface === 'terminal' ? 'x:d' : 'd'
     expect(await ui.find({ type: 'Button', key: 'x:w' })).toBeUndefined()
-    await ui.press({ key: 'x:d' })
+    await ui.press({ key })
     expect(await ui.find({ type: 'Text', text: 'Build the board' })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: 'web/Board.tsx' })).toBeTruthy()
-    await ui.press({ key: 'x:d' })
+    await ui.press({ key })
     expect(await ui.find({ type: 'Text', text: 'Build the board' })).toBeUndefined()
     await ui.unmount()
   }
@@ -241,3 +274,198 @@ for (const statusLine of [true, false]) {
     expect(status.at(-1)).toBe(statusLine ? 'goal: Ship it' : undefined)
   })
 }
+
+// upgo on PATH as npm installs it on Windows. Keeps each upgo call's arguments and answers `reply`.
+function shell(on: On, reply: { exitCode?: number; stdout?: string; stderr?: string } = {}) {
+  const calls: string[][] = []
+  on('session.machine', () => ({ value: { sysname: 'Windows_NT', release: '', machine: 'x86_64', packageManagers: [], runtimes: [] } }))
+  on('process.run', (_, e) => {
+    const out = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false }
+    if (e.argv[0] === 'where.exe') return { value: { ...out, stdout: 'C:\\npm\\upgo\r\nC:\\npm\\upgo.cmd\r\n' } }
+    calls.push([...e.argv])
+    return { value: { ...out, ...reply } }
+  })
+  return calls
+}
+const DESK = { ...PANE, surface: 'desktop' } as const
+
+test('desktop: Work on it fills the prompt, Done asks once more, Stop shows only for goals in work', async ($, on) => {
+  const filled: string[] = []
+  const calls = shell(on, { stdout: 'done d\n' })
+  serve(on, { text: JSON.stringify(RICH) })
+  on('prompt.fill', (_, e) => {
+    filled.push(e.text)
+    return { isFilled: true }
+  })
+  const ui = await $.ui.mount(DESK)
+  await ui.press({ key: 'd' })
+  await ui.press({ key: 'do:work:d' })
+  expect(filled).toEqual(['Work on upgo goal d: Dash'])
+  expect(await ui.find({ type: 'Button', key: 'do:stop:d' })).toBeUndefined()
+
+  await ui.press({ key: 'do:done:d' })
+  expect(calls).toEqual([])
+  await ui.press({ key: 'do:done:d' })
+  expect(calls.map(c => c.slice(2))).toEqual([['done', expect.stringMatching(/^--dir=.*p\/$/), '--', 'd']])
+  expect(calls[0]![0]).toBe('node')
+
+  await ui.press({ key: 'w' })
+  await ui.press({ key: 'do:stop:w' })
+  expect(calls[1]![2]).toBe('stop')
+  await ui.unmount()
+})
+
+test('desktop: the minimized pane shows the next goal and the progress, nothing to press', async ($, on) => {
+  serve(on, { text: JSON.stringify(RICH) })
+  const ui = await $.ui.mount({ ...DESK, props: { ...PANE.props, placement: 'widget' } })
+  expect(await ui.find({ type: 'Text', text: 'Core' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: '0 of 4 done' })).toBeTruthy()
+  expect(await ui.findAll({ type: 'Button' })).toEqual([])
+  await ui.unmount()
+})
+
+const MENU = { plugin: 'upgo-goals', surface: 'desktop', component: 'ContextMenu' } as const
+
+test('desktop: selected text becomes a goal, its text never read as a flag', async ($, on) => {
+  const calls = shell(on)
+  serve(on, { text: JSON.stringify(RICH) })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  const menu = await $.ui.mount({ ...MENU, props: { selection: { text: '--force  the build & more\nsecond line' } } })
+  await menu.press({ key: 'goal' })
+  await menu.unmount()
+
+  const ui = await $.ui.mount(DESK)
+  await ui.select({ key: 'draft:section', value: '2' })
+  await ui.press({ key: 'draft:add' })
+  expect(calls[0]!.slice(2)).toEqual(['add', '--section=2', '--phase=next', '--body=--force  the build & more\nsecond line', expect.stringMatching(/^--dir=/), '--', '--force the build & more'])
+  expect(await ui.find({ type: 'Input', key: 'draft:title' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('desktop: two presses at once run upgo once', async ($, on) => {
+  const calls = shell(on)
+  serve(on, { text: JSON.stringify(RICH) })
+  const ui = await $.ui.mount(DESK)
+  await ui.press({ key: 'draft:new' })
+  await ui.input({ key: 'draft:title', text: 'Fix it', kind: 'change' })
+  await Promise.all([ui.press({ key: 'draft:add' }), ui.press({ key: 'draft:add' })])
+  expect(calls.map(c => c[2])).toEqual(['add'])
+
+  await ui.press({ key: 'd' })
+  await ui.press({ key: 'do:done:d' })
+  await Promise.all([ui.press({ key: 'do:done:d' }), ui.press({ key: 'do:done:d' })])
+  expect(calls.map(c => c[2])).toEqual(['add', 'done'])
+  await ui.unmount()
+})
+
+test('desktop: a goals.json at the top of a drive still names that folder', async ($, on) => {
+  const calls = shell(on)
+  on('ui.status', () => ({ value: undefined }))
+  on('session.root', () => ({ value: 'E:\\sub' }))
+  on('fs.exists', (_, e) => ({ value: /^E:[\\/]goals\.json$|cli\.js$/.test(e.path) }))
+  on('fs.read', () => ({ value: JSON.stringify(RICH) }))
+  const ui = await $.ui.mount(DESK)
+  await ui.press({ key: 'w' })
+  await ui.press({ key: 'do:stop:w' })
+  expect(calls[0]!.slice(2)).toEqual(['stop', '--dir=E:/', '--', 'w'])
+  await ui.unmount()
+})
+
+test('desktop: a goal upgo refuses stays in the form and says why', async ($, on) => {
+  const toasts: (string | undefined)[] = []
+  shell(on, { exitCode: 1, stderr: 'no such section\n' })
+  serve(on, { text: JSON.stringify(RICH) })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.toast', (_, e) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+  const menu = await $.ui.mount({ ...MENU, props: { selection: { text: 'Fix it' } } })
+  await menu.press({ key: 'goal' })
+  await menu.unmount()
+  const ui = await $.ui.mount(DESK)
+  await ui.press({ key: 'draft:add' })
+  expect(toasts).toEqual(['no such section'])
+  expect(await ui.find({ type: 'Input', key: 'draft:title' })).toBeTruthy()
+  await ui.press({ key: 'draft:cancel' })
+  expect(await ui.find({ type: 'Input', key: 'draft:title' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('desktop: no menu row without a selection or a goals.json', async ($, on) => {
+  const disk: { text?: string } = { text: JSON.stringify(RICH) }
+  serve(on, disk)
+  const rows = async (props: { selection?: { text: string } }) => {
+    const menu = await $.ui.mount({ ...MENU, props })
+    const found = await menu.findAll({ type: 'Button' })
+    await menu.unmount()
+    return found.length
+  }
+  expect(await rows({})).toBe(0)
+  expect(await rows({ selection: { text: 'Fix it' } })).toBe(1)
+  disk.text = undefined
+  expect(await rows({ selection: { text: 'Fix it' } })).toBe(0)
+})
+
+test('every app surface draws the pane, with and without goals', async ($, on) => {
+  const disk: { text?: string } = {}
+  serve(on, disk)
+  for (const text of [undefined, '{"items":[]}', JSON.stringify(RICH)]) {
+    disk.text = text
+    for (const surface of ['desktop', 'vscode', 'mobile'] as const) {
+      const ui = await $.ui.mount({ ...PANE, surface })
+      expect(await ui.find({ type: 'Text' })).toBeTruthy()
+      await ui.unmount()
+    }
+  }
+})
+
+test('desktop: the pane reads like the web UI, sections hold every phase and fold', async ($, on) => {
+  const goals = { ...RICH, purpose: 'Ship the demo', items: [...RICH.items, { id: 'x', title: 'Gone', phase: 'now', status: 'done', section: 2 }] }
+  serve(on, { text: JSON.stringify(goals) })
+  const ui = await $.ui.mount(DESK)
+  for (const text of ['Ship the demo', '20% done, 4 open', 'In progress']) expect(await ui.find({ type: 'Text', text })).toBeTruthy()
+  expect(await goalKeys(ui)).toEqual(['w', 'c', 'd', 'l'])
+  await ui.press({ key: 's:section:2' })
+  expect(await goalKeys(ui)).toEqual(['w', 'c'])
+  // A search opens the folded section.
+  await ui.input({ key: 'search', text: 'later', kind: 'change' })
+  expect(await goalKeys(ui)).toEqual(['l'])
+  await ui.unmount()
+})
+
+test('desktop: with nothing in Now the first two Next goals stand in', async ($, on) => {
+  const next = ['p', 'q', 'r'].map(id => ({ id, title: `Goal ${id}`, phase: 'next', status: 'planned' }))
+  serve(on, { text: JSON.stringify({ items: next }) })
+  const ui = await $.ui.mount(DESK)
+  expect(await ui.find({ type: 'Text', text: 'Nothing in Now. Up next:' })).toBeTruthy()
+  expect((await ui.findAll({ type: 'Button' })).map(b => b.key).filter(k => k?.startsWith('now:'))).toEqual(['now:p', 'now:q'])
+  await ui.unmount()
+})
+
+test('desktop: the phase bar has no gap at its end', async ($, on) => {
+  const thirds = ['now', 'next', 'later'].map(phase => ({ id: phase, title: phase, phase, status: 'planned' }))
+  serve(on, { text: JSON.stringify({ items: thirds }) })
+  const ui = await $.ui.mount(DESK)
+  const parts = (await ui.findAll({ type: 'Box' })).map(b => b.props).filter(p => p.height === '100%')
+  expect(parts.slice(0, 3).map(p => p.width)).toEqual(['33%', '34%', '33%'])
+  await ui.unmount()
+})
+
+test('desktop: New goal opens an empty form', async ($, on) => {
+  serve(on, { text: JSON.stringify(RICH) })
+  const ui = await $.ui.mount(DESK)
+  await ui.press({ key: 'draft:new' })
+  expect((await ui.find({ type: 'Input', key: 'draft:title' }))?.props.value).toBe('')
+  await ui.press({ key: 'draft:cancel' })
+  expect(await ui.find({ type: 'Button', key: 'draft:new' })).toBeTruthy()
+  await ui.unmount()
+})
+
+test("the command's reply costs no tokens: shown, never sent to the model", async ($, on) => {
+  serve(on, { text: JSON.stringify(RICH) })
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  const ran = await $.command.run({ command: 'goals', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
+  expect(ran.text).toBe('Goals pane opened.')
+  expect(ran.isTextDisplayOnly).toBe(true)
+})

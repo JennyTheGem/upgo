@@ -1,100 +1,18 @@
-import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { Register } from 'claude-code'
 
-import type { Mine } from '../types'
+import { drawPane, drawWidget } from './app'
+import { GLYPHS, HINT_GAP, fitHints, litCells, percent, ruleParts, tagWord, truncate, width, wrapText, wrapWords, type Hint } from './beyond'
+import { locate } from './cli'
+import { ACCENT, PANE, actions, filesOf, heard, prompt, rank, startDraft, syncStatus, view, type Item, type View } from './goals'
 
-import { GLYPHS, HINT_GAP, findMatches, fitHints, litCells, percent, ruleParts, tagWord, truncate, width, wrapText, wrapWords, type Hint } from './beyond'
-
-const PANE = 'upgo-goals'
-const FILE = 'goals.json'
-const PHASES: Record<string, string> = { now: 'Now', next: 'Next', later: 'Later', wayLater: 'Way later', maybe: 'Maybe' }
-const QUIET = new Set(['later', 'wayLater', 'maybe'])
-const ACCENT = '#cc1aec'
-const OPEN = (status: string) => status !== 'done' && status !== 'dropped'
 // How often to look for goals.json changes (ms).
 const POLL_MS = 3000
 const BAR = 20
+// Below this many columns the app pane puts a goal's badges under its title.
+const NARROW = 64
 const WORK = `[${tagWord('WORK')}]`
 const HERE = `[${tagWord('HERE')}]`
 const HINTS: Hint[] = [['⇥', 'next goal'], ['↵', 'work on it']]
-
-type Item = {
-  id: string
-  title: string
-  phase: string
-  status: string
-  working?: true | string
-  updated?: string
-  size?: string
-  body?: string
-  note?: string
-  section?: number
-  pointers?: { files?: string[] }
-}
-type Section = { n: number; title: string }
-type Goals = { project?: string; items?: Item[]; sections?: Section[] } | null
-
-// Nearest goals.json at or above the session root, as upgo finds it. A shell cd moves cwd, not the root.
-async function locate($: EngineInterface): Promise<string> {
-  for (let dir = await $.session.root(); ; ) {
-    const path = `${dir}/${FILE}`
-    if (await $.fs.exists(path)) return path
-    const up = dir.replace(/[\\/][^\\/]*$/, '')
-    if (!up || up === dir) throw new Error(`no ${FILE}`)
-    dir = up
-  }
-}
-
-async function readGoals($: EngineInterface): Promise<Goals> {
-  return JSON.parse(await $.fs.read(await locate($)))
-}
-// As upgo's isWorking: a mark expires 12 hours after it started, an old `true` one 12 hours after local midnight of its
-// `updated` day. An unknown start (NaN) stays.
-const expired = (i: Item) => !!i.working && Date.now() - Date.parse(i.working === true ? `${i.updated}T00:00` : i.working) >= 12 * 3_600_000
-// A Button without a title is refused and blanks the whole pane.
-const itemsOf = (goals: Goals) =>
-  (Array.isArray(goals?.items) ? goals.items : []).filter(i => typeof i?.title === 'string').map(i => (expired(i) ? { ...i, working: undefined } : i))
-const filesOf = (i: Item) => (Array.isArray(i.pointers?.files) ? i.pointers.files.filter(f => typeof f === 'string') : [])
-const prompt = (i: Item) => `Work on upgo goal ${i.id}: ${i.title}`
-
-const expanded = atom({ plugin: 'upgo-goals', key: 'expanded' } as const, [])
-const folded = atom({ plugin: 'upgo-goals', key: 'folded' } as const, [])
-const toggle = (list: readonly string[], id: string) => (list.includes(id) ? list.filter(x => x !== id) : [...list, id])
-
-const query = atom({ plugin: 'upgo-goals', key: 'query' } as const, '')
-
-/** Every word of the search is in the goal's id, title, body or note. */
-const matches = (i: Item, q: string) =>
-  q.split(/\s+/).filter(Boolean).every(word => findMatches(`${i.id} ${i.title} ${i.body ?? ''} ${i.note ?? ''}`, word).length > 0)
-
-const mine = atom({ plugin: 'upgo-goals', key: 'mine' } as const, [], { shape: 'mine-1' })
-
-// What upgo prints after a change: "working on <id>", "stopped <id>", "done <id>", "dropped <id>".
-const SAID = /(?:^|\s)(working on|stopped|done|dropped) (\S+)\s*$/
-// eslint-disable-next-line no-control-regex
-const ANSI = /\x1b\[[0-9;]*m/g
-
-/** The ids this chat works on after a shell command's output. */
-function track(ids: Readonly<Mine>, stdout: string): Mine {
-  const out = new Set(ids)
-  for (const line of stdout.replace(ANSI, '').split('\n')) {
-    const m = SAID.exec(line)
-    if (m?.[1] === 'working on') out.add(m[2]!)
-    else if (m) out.delete(m[2]!)
-  }
-  return [...out]
-}
-
-/** The setting's status line entry: the goals this chat works on, or none. */
-async function syncStatus($: EngineInterface, isOn: boolean) {
-  const ids = isOn ? await read($, mine) : []
-  const items = ids.length ? await readGoals($).then(itemsOf).catch(() => []) : []
-  const titles = items.filter(i => ids.includes(i.id) && OPEN(i.status)).map(i => i.title)
-  $.ui.status(titles.length ? `goal: ${titles.join(', ')}` : undefined)
-}
-
-// Working on first, then partial, then the file's own order.
-const rank = (i: Item, here = false) => (here ? 3 : i.working ? 2 : i.status === 'partial' ? 1 : 0)
 
 export const register: Register = (on, options) => {
   let seen = ''
@@ -120,15 +38,14 @@ export const register: Register = (on, options) => {
     const command = e.tool === 'Bash' || e.tool === 'PowerShell' ? e.command : ''
     const stdout = (ran.result as { stdout?: unknown } | undefined)?.stdout
     if (/\bupgo\b/.test(command) && !ran.isError && typeof stdout === 'string') {
-      await update($, mine, ids => track(ids, stdout))
-      await syncStatus($, isStatusOn)
+      await heard($, isStatusOn, stdout)
     }
     return ran
   }).catch(($, e, next) => next(e))
 
   on('command.run', { command: 'goals' }, async $ => {
     const opened = await $.ui.open({ id: PANE, title: 'Goals' })
-    return { text: opened.isPlaced ? 'Goals pane opened.' : `Goals pane waits: ${opened.reason}` }
+    return { text: opened.isPlaced ? 'Goals pane opened.' : `Goals pane waits: ${opened.reason}`, isTextDisplayOnly: true }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -143,35 +60,22 @@ export const register: Register = (on, options) => {
       </Box>
     )
 
-    let goals: Goals
+    let v: View
     try {
-      goals = await readGoals($)
+      v = await view($)
     } catch {
       return empty('No goals.json here', 'Run `upgo init` to start tracking goals.')
     }
-    const all = itemsOf(goals)
-    const sections = Array.isArray(goals?.sections) ? goals.sections : []
-    // goals.md order: sections as listed, unknown ones last.
-    const sectionRank = (i: Item) => {
-      const n = sections.findIndex(x => x?.n === i.section)
-      return n < 0 ? sections.length : n
+    const act = actions($, isStatusOn)
+    if (e.surface !== 'terminal') {
+      const ui = $.ui.resolve(e)
+      return e.props.placement === 'widget' ? drawWidget(ui, v) : drawPane(ui, v, act, { isDesktop: e.surface === 'desktop', isNarrow: w < NARROW })
     }
-    const open = all.filter(i => OPEN(i.status))
-    const ids = await read($, mine)
-    const here = open.filter(i => ids.includes(i.id))
-    const q = (await read($, query)).trim()
-    const shown = open.filter(i => matches(i, q))
-    const opened = await read($, expanded)
-    const shut = await read($, folded)
-    // As `upgo next`: the first now goal nobody works on, else the first next one.
-    const free = open.filter(i => !i.working && !ids.includes(i.id)).sort((a, b) => sectionRank(a) - sectionRank(b))
-    const nextUp = free.find(i => i.phase === 'now') ?? free.find(i => i.phase === 'next')
-    const counted = all.filter(i => i.status !== 'dropped')
-    const done = counted.length - open.length
+    const { here, nextUp, q, opened, shown } = v
 
     // BeyondUI Meter, no thresholds: an accent bar, the percent, then the count.
-    const ratio = counted.length ? done / counted.length : 0
-    const after = `  ${done} of ${counted.length} done`
+    const ratio = v.total ? v.done / v.total : 0
+    const after = `  ${v.done} of ${v.total} done`
     const bar = Math.max(1, Math.min(BAR, w - width(after) - 5))
     const lit = litCells(ratio, bar)
 
@@ -190,7 +94,7 @@ export const register: Register = (on, options) => {
         <Box flexDirection="column">
           <Box flexDirection="row">
             {hasMore ? (
-              <Button key={`x:${i.id}`} plain dimColor onPress={() => void update($, expanded, list => toggle(list, i.id))}>
+              <Button key={`x:${i.id}`} plain dimColor onPress={() => act.toggleGoal(i.id)}>
                 {isOpen ? GLYPHS.treeOpen : GLYPHS.treeClosed}
               </Button>
             ) : (
@@ -200,7 +104,7 @@ export const register: Register = (on, options) => {
               {' '}{isHere ? GLYPHS.pointer : i.working ? GLYPHS.mark : i.status === 'partial' ? GLYPHS.partial : GLYPHS.pending}{' '}
             </Text>
             <Box flexGrow={1} flexShrink={1}>
-              <Button key={i.id} plain dimColor={quiet} onPress={() => void $.prompt.fill({ text: prompt(i), mode: 'insert' })}>
+              <Button key={i.id} plain dimColor={quiet} onPress={() => act.fill(prompt(i))}>
                 {truncate(i.title, labelW)}
               </Button>
             </Box>
@@ -221,15 +125,15 @@ export const register: Register = (on, options) => {
         </Box>
       )
     }
-    const hints = e.props.isFocused && e.surface === 'terminal' ? fitHints(HINTS, w) : []
+    const hints = e.props.isFocused ? fitHints(HINTS, w) : []
 
     return (
       <Box flexDirection="column">
         <Text>
-          <Text bold color={ACCENT}>{truncate(goals?.project ?? 'Goals', w - 12)}</Text>
-          <Text dimColor>  {open.length} open</Text>
+          <Text bold color={ACCENT}>{truncate(v.project, w - 12)}</Text>
+          <Text dimColor>  {v.openCount} open</Text>
         </Text>
-        {counted.length > 0 && (
+        {v.total > 0 && (
           <Text>
             <Text color={ACCENT}>{GLYPHS.barOn.repeat(lit)}</Text>
             <Text dimColor>{GLYPHS.barOff.repeat(bar - lit)}</Text>
@@ -246,12 +150,12 @@ export const register: Register = (on, options) => {
         {nextUp && (
           <Box flexDirection="row">
             <Text dimColor>Next up </Text>
-            <Button key="next" plain onPress={() => void $.prompt.fill({ text: prompt(nextUp), mode: 'insert' })}>
+            <Button key="next" plain onPress={() => act.fill(prompt(nextUp))}>
               {truncate(nextUp.title, w - 8)}
             </Button>
           </Box>
         )}
-        {open.length > 0 && (
+        {v.openCount > 0 && (
           <Box flexDirection="row" marginTop={1}>
             <Box flexGrow={1} flexShrink={1}>
               <Input
@@ -259,46 +163,35 @@ export const register: Register = (on, options) => {
                 placeholder="Search goals"
                 value={q}
                 submitLabel="search"
-                onInput={v => void update($, query, () => v)}
-                onSubmit={v => void update($, query, () => v)}
+                onInput={act.search}
+                onSubmit={act.search}
               />
             </Box>
-            {q && <Button key="clear" plain dimColor onPress={() => void update($, query, () => '')}>clear</Button>}
+            {q && <Button key="clear" plain dimColor onPress={() => act.search('')}>clear</Button>}
           </Box>
         )}
-        {q && shown.length > 0 && <Text dimColor>{shown.length} of {open.length} match</Text>}
-        {open.length === 0 && empty('Nothing open', 'Add a goal with `upgo add`.')}
-        {open.length > 0 && shown.length === 0 && empty('No goals match', 'Change the search or clear it.')}
-        {Object.entries(PHASES).map(([phase, label]) => {
-          const items = shown.filter(i => i.phase === phase)
-          const quiet = QUIET.has(phase)
-          const [before, head, rest] = ruleParts(`${label} ${items.length}`, w)
-          // Sections in goals.md order; a header for each only when there is more than one.
-          const groups = [...new Set(items.sort((a, b) => sectionRank(a) - sectionRank(b)).map(i => i.section))]
-          return items.length > 0 && (
+        {q && shown.length > 0 && <Text dimColor>{shown.length} of {v.openCount} match</Text>}
+        {v.openCount === 0 && empty('Nothing open', 'Add a goal with `upgo add`.')}
+        {v.openCount > 0 && shown.length === 0 && empty('No goals match', 'Change the search or clear it.')}
+        {v.phases.map(({ phase, label, quiet, count, groups }) => {
+          const [before, head, rest] = ruleParts(`${label} ${count}`, w)
+          return (
             <Box flexDirection="column" marginTop={1}>
               <Text>
                 <Text dimColor>{before}</Text>
                 {head && <Text bold dimColor={quiet} color={phase === 'now' ? ACCENT : undefined}> {head} </Text>}
                 <Text dimColor>{rest}</Text>
               </Text>
-              {groups.map(n => {
-                const id = `${phase}:${n ?? '-'}`
-                const rows = items.filter(i => i.section === n).sort((a, b) => rank(b, here.includes(b)) - rank(a, here.includes(a)))
-                // A search opens every group, so no match hides.
-                const isShut = !q && shut.includes(id)
-                const title = sections.find(x => x?.n === n)?.title ?? 'No section'
-                return (
-                  <Box flexDirection="column">
-                    {groups.length > 1 && (
-                      <Button key={`s:${id}`} plain dimColor onPress={() => void update($, folded, list => toggle(list, id))}>
-                        {truncate(`${isShut ? GLYPHS.treeClosed : GLYPHS.treeOpen} ${title} ${rows.length}`, w)}
-                      </Button>
-                    )}
-                    {!isShut && rows.map(i => row(i, quiet))}
-                  </Box>
-                )
-              })}
+              {groups.map(({ id, title, rows, isShut }) => (
+                <Box flexDirection="column">
+                  {groups.length > 1 && (
+                    <Button key={`s:${id}`} plain dimColor onPress={() => act.toggleGroup(id)}>
+                      {truncate(`${isShut ? GLYPHS.treeClosed : GLYPHS.treeOpen} ${title} ${rows.length}`, w)}
+                    </Button>
+                  )}
+                  {!isShut && rows.map(i => row(i, quiet))}
+                </Box>
+              ))}
             </Box>
           )
         })}
@@ -317,5 +210,18 @@ export const register: Register = (on, options) => {
         )}
       </Box>
     )
+  })
+
+  // Desktop: right-click selected text to start a goal from it, finished in the pane.
+  on('ui.render', { component: 'ContextMenu' }, async ($, e, next) => {
+    const text = e.props.selection?.text.trim()
+    if (!text || !(await locate($).catch(() => ''))) return next(e)
+    const { Button } = $.ui.resolve(e)
+    const start = async () => {
+      await startDraft($, text)
+      const opened = await $.ui.open({ id: PANE, title: 'Goals' })
+      if (!opened.isPlaced) $.ui.toast('The new goal waits in the Goals pane')
+    }
+    return <Button key="goal" onPress={start}>Add as upgo goal</Button>
   })
 }
