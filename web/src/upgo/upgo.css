@@ -98,6 +98,11 @@ html:root:has(.upgo) {
   border-radius: var(--radius-pill);
 }
 
+/* One goal among hundreds still shows as a dot. */
+.upgo .beyProgress__part {
+  min-inline-size: var(--bey-progress-height);
+}
+
 /* Project list */
 .upgoSide {
   display: flex;

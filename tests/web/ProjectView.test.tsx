@@ -38,3 +38,20 @@ test("the Map and Progress panels mount only once their tab is open", async () =
   fireEvent.click(screen.getByRole("tab", { name: "Progress" }));
   expect(charts()).not.toBeNull();
 });
+
+test("the phase bar holds up past 100 goals and leaves maybes to the legend", async () => {
+  const many = (n: number, phase: string, status: string) =>
+    Array.from({ length: n }, (_, i) => ({ ...PROJECT.items[0], id: `${phase}-${status}-${i}`, phase, status }));
+  const big = { ...PROJECT, id: "big", items: [...many(150, "now", "done"), ...many(50, "next", "planned"), ...many(20, "maybe", "planned")] };
+  vi.stubGlobal("fetch", async () => new Response(JSON.stringify(big)));
+  await useUpgo.getState().loadProject("big");
+  const { container } = render(
+    <MemoryRouter>
+      <ProjectView id="big" />
+    </MemoryRouter>,
+  );
+  const grow = [...container.querySelectorAll<HTMLElement>(".upgoProgress .beyProgress__part")].map((x) => Number(x.style.flexGrow));
+  expect(grow).toEqual([0.75, 0.25]);
+  expect(container.querySelector(".upgoProgress")).toHaveTextContent("75% done, 50 open");
+  expect(container.querySelector(".upgoProgress .beyProgress__legend")).toHaveTextContent("20 Maybe");
+});

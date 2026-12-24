@@ -95,12 +95,14 @@ function liveBadge({ Box, Text }: Ui, label: string) {
 
 const stateOf = (v: View, i: Item) => (v.here.includes(i) ? 'This chat' : i.working ? 'In progress' : '')
 
-/** A bar of colored parts over a quiet track, in whole percent. Rounds the edges, not the widths, so a full bar has no gap. */
-function bar({ Box }: Ui, parts: { value: number; color: string }[], total: number) {
+/** A bar of colored parts over a quiet track, in whole percent. Rounds the edges, not the widths, so a full bar has no gap.
+ *  One goal among hundreds still shows as a dot. */
+function bar({ Box }: Ui, all: { value: number; color: string }[], total: number) {
+  const parts = all.filter(p => p.value > 0)
   const edge = (n: number) => Math.round((parts.slice(0, n).reduce((sum, p) => sum + p.value, 0) / Math.max(total, 1)) * 100)
   return (
     <Box flexDirection="row" width="100%" height={0.3} backgroundColor="promptBorder" overflow="hidden">
-      {parts.map((p, n) => <Box width={`${edge(n + 1) - edge(n)}%`} height="100%" backgroundColor={p.color} />)}
+      {parts.map((p, n) => <Box width={`${edge(n + 1) - edge(n)}%`} minWidth={0.3} flexShrink={1} height="100%" backgroundColor={p.color} />)}
     </Box>
   )
 }
@@ -131,14 +133,14 @@ function drawNow(ui: Ui, v: View, act: Actions) {
 
 function drawPhases(ui: Ui, v: View) {
   const { Box, Text } = ui
-  const parts = [{ label: 'Done', value: v.done, color: DONE }, ...v.counts.map(c => ({ label: c.label, value: c.count, color: PHASE_COLOR[c.phase]! }))].filter(p => p.value > 0)
+  const parts = [{ label: 'Done', value: v.done, color: DONE, phase: 'done' }, ...v.counts.map(c => ({ label: c.label, value: c.count, color: PHASE_COLOR[c.phase]!, phase: c.phase }))].filter(p => p.value > 0)
   return (
     <Box flexDirection="column" gap="xs">
       <Box flexDirection="row" justifyContent="space-between" gap="sm">
         <Text size="footnote" weight="medium">Goals by phase</Text>
-        <Text size="footnote" dimColor tabular>{Math.round((v.done / v.total) * 100)}% done, {v.openCount} open</Text>
+        <Text size="footnote" dimColor tabular>{Math.round((v.done / v.total) * 100)}% done, {v.total - v.done} open</Text>
       </Box>
-      {bar(ui, parts, v.total)}
+      {bar(ui, parts.filter(p => p.phase !== 'maybe'), v.total)}
       <Box flexDirection="row" flexWrap="wrap" columnGap="md" rowGap="xs">
         {parts.map(p => (
           <Text size="caption">
@@ -221,7 +223,7 @@ function drawSection(ui: Ui, v: View, g: SectionGroup, at: Layout, act: Actions)
           {g.n !== undefined && <Text dimColor tabular weight="semibold">{g.n}</Text>}
           <Box flexShrink={1} minWidth={0}><Text weight="semibold" wrap="truncate-end">{g.title}</Text></Box>
           <Box flexShrink={0} flexGrow={1}><Text size="footnote" dimColor tabular>{g.open} open</Text></Box>
-          <Box width={10} flexShrink={0}>{bar(ui, [{ value: g.done, color: DONE }], g.done + g.open)}</Box>
+          <Box width={10} flexShrink={0}>{g.total > 0 && bar(ui, [{ value: g.done, color: DONE }], g.total)}</Box>
         </Box>
       </Button>
       {!g.isShut && g.rows.map(i => drawGoal(ui, v, i, at, act))}

@@ -381,6 +381,17 @@
       "note": "Everything but the Tour is back on top of the nest copy: related links, markdown, right-click menus, Alt+Up/Down, undo everywhere, presets, suggestion panel; nest has the goal upgo-view-old-dashboard-features"
     },
     {
+      "id": "progress-without-maybes",
+      "section": 2,
+      "title": "Progress leaves out open maybes, phase bar holds up past 100 goals",
+      "phase": "now",
+      "status": "done",
+      "size": "S",
+      "created": "2026-12-24",
+      "updated": "2026-12-24",
+      "note": "Open maybes left out of every % and done bar (dashboard and claude-mod), legend only. Phase bar had no max and fell back to 100, so projects past 100 goals overflowed it. Small parts keep a minimum width."
+    },
+    {
       "id": "migrate-rest",
       "section": 3,
       "title": "Migrate remaining repos to upgo",

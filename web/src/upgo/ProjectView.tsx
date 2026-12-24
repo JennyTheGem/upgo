@@ -130,23 +130,25 @@ function NowList({ project }: { project: Project }) {
   );
 }
 
-/** Done, then the open goals of each phase, as one stacked bar with its legend. Grey shades, brightest for done. */
+/** Done, then the open goals of each phase, as one stacked bar with its legend. Maybes are in the legend only. */
 function Progress({ project }: { project: Project }) {
   const { t } = useTranslation();
   const progress = progressOf(withArchived(project.items, project.archived ?? []));
-  if (!progress.done && !progress.open) return null;
+  if (!progress.total) return null;
   const parts = [
     { value: progress.done, label: t("upgo.status.done"), color: PHASE_COLOR.done },
-    ...PHASES.filter((p) => progress.phases[p]).map((p) => ({ value: progress.phases[p], label: t(`upgo.phase.${p}`), color: PHASE_COLOR[p] })),
+    ...PHASES.filter((p) => progress.phases[p]).map((p) => ({ value: progress.phases[p], label: t(`upgo.phase.${p}`), color: PHASE_COLOR[p], legendOnly: p === "maybe" })),
   ];
   return (
     <ProgressBar
       className="upgoProgress"
       label={t("upgo.progress.label")}
+      value={progress.done}
+      max={progress.total}
       parts={parts}
       legend
       showValue
-      valueText={t("upgo.progress.summary", { percent: Math.round(progress.share * 100), count: progress.open })}
+      valueText={t("upgo.progress.summary", { percent: Math.round(progress.share * 100), count: progress.total - progress.done })}
     />
   );
 }

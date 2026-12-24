@@ -35,6 +35,8 @@ async function readGoals($: EngineInterface): Promise<Goals> {
 // `updated` day. An unknown start (NaN) stays.
 const expired = (i: Item) => !!i.working && Date.now() - Date.parse(i.working === true ? `${i.updated}T00:00` : i.working) >= 12 * 3_600_000
 const textOf = (value: unknown) => (typeof value === 'string' && value.trim() ? value : undefined)
+/** Open goals that count for the progress: a maybe is no plan yet. */
+const planned = (open: Item[]) => open.filter(i => i.phase !== 'maybe').length
 /** The list without repeats of a key. */
 const unique = <T>(list: T[], key: (x: T) => unknown) => [...new Map(list.toReversed().map(x => [key(x), x])).values()].toReversed()
 // The file may be hand-edited, and one refused element (a Button without a title, a key twice) blanks the whole pane.
@@ -99,7 +101,7 @@ const UP_NEXT = 2
 
 type Phase = { phase: string; label: string; quiet: boolean; count: number; groups: { id: string; title: string; rows: Item[]; isShut: boolean }[] }
 /** A section with all its phases, as upgo's web UI lists goals. */
-export type SectionGroup = { id: string; n: number | undefined; title: string; rows: Item[]; isShut: boolean; open: number; done: number }
+export type SectionGroup = { id: string; n: number | undefined; title: string; rows: Item[]; isShut: boolean; open: number; done: number; total: number }
 export type View = {
   project: string
   purpose: string
@@ -114,6 +116,7 @@ export type View = {
   /** The open goals the search keeps. */
   shown: Item[]
   done: number
+  /** Done plus open, without open maybes. */
   total: number
   /** What this chat works on. */
   here: Item[]
@@ -172,14 +175,17 @@ export async function view($: EngineInterface): Promise<View> {
   const listed = sorted.filter(i => shown.includes(i))
   const bySection = [...new Set(listed.map(i => i.section))].map((n): SectionGroup => {
     const id = `section:${n ?? '-'}`
+    const openHere = open.filter(i => i.section === n)
+    const doneHere = all.filter(i => i.section === n && i.status === 'done').length
     return {
       id,
       n,
       title: sections.find(x => x.n === n)?.title ?? 'No section',
       rows: listed.filter(i => i.section === n).sort((a, b) => phaseRank(a) - phaseRank(b) || rank(b, here.includes(b)) - rank(a, here.includes(a))),
       isShut: !q && shut.includes(id),
-      open: open.filter(i => i.section === n).length,
-      done: all.filter(i => i.section === n && i.status === 'done').length,
+      open: openHere.length,
+      done: doneHere,
+      total: doneHere + planned(openHere),
     }
   })
 
@@ -195,7 +201,7 @@ export async function view($: EngineInterface): Promise<View> {
     openCount: open.length,
     shown,
     done,
-    total: done + open.length,
+    total: done + planned(open),
     here,
     nextUp: free.find(i => i.phase === 'now') ?? free.find(i => i.phase === 'next'),
     query: typed,

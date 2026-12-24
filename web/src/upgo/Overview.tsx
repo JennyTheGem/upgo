@@ -10,9 +10,9 @@ import ProgressBar from "../components/beyond/primitives/progressBar";
 import ScrollArea from "../components/beyond/primitives/scrollArea";
 import StatTile from "../components/beyond/primitives/statTile";
 import type { ProjectSummary } from "./types";
-import { projectName, projectPath, sortProjects, UPGO, useFavorites } from "./upgoStore";
+import { plannedOf, projectName, projectPath, sortProjects, UPGO, useFavorites } from "./upgoStore";
 
-const share = (p: ProjectSummary) => p.done / Math.max(p.done + p.open, 1);
+const share = (p: ProjectSummary) => p.done / Math.max(plannedOf(p), 1);
 
 /** Every project at once: totals and open goals by phase, what is in progress, and a sortable project table. */
 export function Overview({ projects, back }: { projects: ProjectSummary[]; back?: boolean }) {
@@ -62,7 +62,7 @@ export function Overview({ projects, back }: { projects: ProjectSummary[]; back?
       compare: (a, b) => share(a) - share(b),
       cell: (p) => (
         <span className="upgoOverview__progress">
-          <ProgressBar size="sm" value={p.done} max={Math.max(p.done + p.open, 1)} aria-label={t("upgo.progress.headline", { done: p.done, total: p.done + p.open })} />
+          <ProgressBar size="sm" value={p.done} max={Math.max(plannedOf(p), 1)} aria-label={t("upgo.progress.headline", { done: p.done, total: plannedOf(p) })} />
           <span className="upgoOverview__percent">{percent.format(share(p))}</span>
         </span>
       ),

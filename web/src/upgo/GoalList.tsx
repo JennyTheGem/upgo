@@ -148,6 +148,7 @@ const SectionHead = memo(function SectionHead({
   total,
   done,
   left,
+  planned,
   index,
   count,
   headingId,
@@ -157,10 +158,11 @@ const SectionHead = memo(function SectionHead({
 }: {
   n: number;
   title: string;
-  /** Goals in the section, goals done, goals still open. */
+  /** Goals in the section, goals done, goals still open, and done plus open without maybes. */
   total: number;
   done: number;
   left: number;
+  planned: number;
   open: boolean;
   index: number;
   count: number;
@@ -176,7 +178,7 @@ const SectionHead = memo(function SectionHead({
     <SectionHeadRow onToggle={toggle}>
       <SectionTitle id={headingId} n={n} name={title} open={open} onToggle={toggle} />
       <span className="upgoSection__count">{t("upgo.sections.open", { count: left })}</span>
-      {total > 0 && <ProgressBar className="upgoSection__meter" size="sm" value={done} max={Math.max(done + left, 1)} aria-label={t("upgo.progress.headline", { done, total: done + left })} />}
+      {planned > 0 && <ProgressBar className="upgoSection__meter" size="sm" value={done} max={planned} aria-label={t("upgo.progress.headline", { done, total: planned })} />}
       <DropdownMenu items={items} label={t("upgo.sections.actions", { title })}>
         <Button tone="ghost" shape="circle" size="sm" icon={<MoreGlyph />} label={t("upgo.sections.actions", { title })} tooltip={false} className="upgoSection__more" />
       </DropdownMenu>
@@ -447,6 +449,7 @@ export function GoalList({ project }: { project: Project }) {
             total={group.all.length}
             done={progress.done}
             left={progress.open}
+            planned={progress.total}
             index={named.indexOf(group as SectionGroup & { n: number })}
             count={named.length}
             headingId={headingId}

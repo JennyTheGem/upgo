@@ -248,6 +248,9 @@ export const sortProjects = (list: ProjectSummary[], favorites: string[]) =>
 /** Something done and nothing open but maybe goals, as upgo counts it. */
 export const isFinished = (p: ProjectSummary) => !p.error && p.done > 0 && p.open === (p.maybe ?? 0);
 
+/** The whole a done bar measures: done and open goals. An open maybe is no plan yet, so it is left out. */
+export const plannedOf = (p: ProjectSummary) => p.done + p.open - (p.maybe ?? 0);
+
 const isIdList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 /** Favourite project ids, kept in this browser. */
@@ -393,7 +396,9 @@ export interface Progress {
   open: number;
   /** Open goals per phase. */
   phases: Record<Phase, number>;
-  /** Done out of done plus open, 0 to 1. Dropped goals count for neither. */
+  /** Done plus open, without open maybes and dropped goals. */
+  total: number;
+  /** Done out of total, 0 to 1. */
   share: number;
 }
 
@@ -405,7 +410,8 @@ export function progressOf(items: Goal[]): Progress {
     else if (g.status === "done") done++;
   }
   const open = PHASES.reduce((n, ph) => n + phases[ph], 0);
-  return { done, open, phases, share: done + open ? done / (done + open) : 0 };
+  const total = done + open - phases.maybe;
+  return { done, open, phases, total, share: total ? done / total : 0 };
 }
 
 const parse = <T>(e: Event): T | null => {

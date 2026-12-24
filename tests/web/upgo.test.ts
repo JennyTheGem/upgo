@@ -83,6 +83,8 @@ test("shows hides closed goals unless asked, and filters by phase, size and sear
   expect(shows(big, { ...NO_FILTER, q: "parser big" })).toBe(true);
   expect(shows(big, { ...NO_FILTER, q: "parser small" })).toBe(false);
   expect(progressOf([done, big, goal("y", 1, { status: "dropped" })])).toMatchObject({ done: 1, open: 1, share: 0.5 });
+  // An open maybe counts as open, not for the share.
+  expect(progressOf([done, big, goal("m", 1, { phase: "maybe" })])).toMatchObject({ done: 1, open: 2, total: 2, share: 0.5 });
 });
 
 test("trapEditOp sends only changed fields and clears an emptied body", () => {

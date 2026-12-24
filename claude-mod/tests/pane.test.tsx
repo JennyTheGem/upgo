@@ -452,6 +452,18 @@ test('desktop: the phase bar has no gap at its end', async ($, on) => {
   await ui.unmount()
 })
 
+test('desktop: maybes stay out of the percent and the bar, a tiny part still shows', async ($, on) => {
+  const many = (n: number, phase: string, status: string) => Array.from({ length: n }, (_, i) => ({ id: `${phase}${status}${i}`, title: 'Goal', phase, status }))
+  serve(on, { text: JSON.stringify({ items: [...many(297, 'now', 'done'), ...many(1, 'now', 'planned'), ...many(2, 'next', 'planned'), ...many(9, 'maybe', 'planned')] }) })
+  const ui = await $.ui.mount(DESK)
+  expect(await ui.find({ type: 'Text', text: '99% done, 3 open' })).toBeTruthy()
+  const parts = (await ui.findAll({ type: 'Box' })).map(b => b.props).filter(p => p.height === '100%')
+  // Done, now and next, then the one section's bar.
+  expect(parts.map(p => p.width)).toEqual(['99%', '0%', '1%', '99%'])
+  expect(parts.every(p => Number(p.minWidth) > 0)).toBe(true)
+  await ui.unmount()
+})
+
 test('desktop: New goal opens an empty form', async ($, on) => {
   serve(on, { text: JSON.stringify(RICH) })
   const ui = await $.ui.mount(DESK)

@@ -14,7 +14,7 @@ import ScrollArea from "../components/beyond/primitives/scrollArea";
 import Skeleton from "../components/beyond/primitives/skeleton";
 import { toast } from "../components/beyond/primitives/toast/toastQueue";
 import type { ProjectSummary } from "./types";
-import { isFinished, nowForAgent, overviewPath, projectName, projectPath, slugify, sortProjects, UPGO, useFavorites, useUpgo } from "./upgoStore";
+import { isFinished, nowForAgent, overviewPath, plannedOf, projectName, projectPath, slugify, sortProjects, UPGO, useFavorites, useUpgo } from "./upgoStore";
 
 const SKELETON_ROWS = 6;
 
@@ -49,7 +49,7 @@ function Row({ p, title, current, favorite }: { p: ProjectSummary; title: string
             {t("upgo.projects.broken", { error: p.error })}
           </span>
         ) : (
-          <ProgressBar className="upgoProject__meter" size="sm" value={p.done} max={Math.max(p.done + p.open, 1)} aria-label={t("upgo.progress.headline", { done: p.done, total: p.done + p.open })} />
+          <ProgressBar className="upgoProject__meter" size="sm" value={p.done} max={Math.max(plannedOf(p), 1)} aria-label={t("upgo.progress.headline", { done: p.done, total: plannedOf(p) })} />
         )}
       </Link>
     </li>
